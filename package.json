@@ -1,0 +1,8 @@
+{
+  "name": "qwixx-spielzettel",
+  "private": true,
+  "scripts": {
+    "test": "node test/regeln.test.js && node tools/version.js --check",
+    "version-setzen": "node tools/version.js"
+  }
+}
