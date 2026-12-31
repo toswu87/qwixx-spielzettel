@@ -1,0 +1,18 @@
+const t = require('node:assert/strict'), R = require('../docs/wizard/regeln.js');
+const c = (n, x) => ({ namen: Array(n).fill('x'), geber: 0, art: 'klassisch', ansage: 'offen', ...x });
+t.deepEqual([3, 4, 5, 6].map(n => R.runden(c(n))), [20, 15, 12, 10]);
+t.deepEqual([3, 4, 5, 6].map(n => R.karten(c(n, { art: 'maximus' }), 0)), [20, 15, 12, 10]);
+const e = c(4, { art: 'einfarbig' }); t.deepEqual([R.runden(e), R.karten(e, 0), R.karten(e, 11)], [12, 4, 15]);
+t.equal(R.trumpf(c(4), 13), null); t.equal(R.trumpf(c(4), 14), 'kein'); t.equal(R.trumpf(c(4, { sonder: true }), 14), null); t.equal(R.trumpf(c(4, { art: 'maximus' }), 2), 'Grün');
+t.deepEqual(R.reihe(c(4, { geber: 3 }), 0), [0, 1, 2, 3]); t.equal(R.geber(c(4, { geber: 3 }), 1), 0);
+const r = { a: [2, 0, 1, 3], s: [2, 0, 3, 0], bombe: false, wolke: null };
+t.deepEqual([0, 1, 2, 3].map(p => R.punkte(r, p)), [40, 20, -20, -30]);
+t.deepEqual([0, 1, 2, 3].map(p => R.punkte({ ...r, wolke: { p: 2, d: 1 } }, p)), [40, 20, -10, -30]);
+t.equal(R.zuVergeben(c(4), 4, { ...r, bombe: true }), 4);
+const pm = c(4, { ansage: 'plusminus' }), off = { ...r, a: [1, null, 1, 0] };
+t.equal(R.verboten(pm, 4, off, 1), 3); t.equal(R.verboten(pm, 0, off, 1), null);
+t.equal(R.verboten(pm, 4, { ...r, a: [1, 2, 1, 0] }, 1), 3); t.equal(R.verboten(pm, 4, { ...off, a: [null, null, 1, 0] }, 1), null); t.equal(R.verboten(c(4), 4, off, 1), null);
+t.deepEqual(R.verlauf(c(4), [r, r])[1], [80, 40, -40, -60]);
+t.deepEqual(R.plaetze([80, 40, 80, -60]), [1, 3, 1, 4]);
+const b = R.bereinigt(c(5, { art: 'einfarbig', sonder: true, hellsehen: true })); t.deepEqual([b.art, b.sonder, b.hellsehen], ['klassisch', true, false]);
+console.log('Regeln: alles in Ordnung');

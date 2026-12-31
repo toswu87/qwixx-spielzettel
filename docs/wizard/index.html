@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Block der Wahrheit</title>
+<meta name="claude:search" content="Digitaler Punkteblock für das Kartenspiel Wizard, gespielt mit echten Karten. Man trägt 3 bis 6 Personen ein, tippt jede Runde Ansagen und Stiche, und die App rechnet Punkte, Geber und Rangliste aus. Dunkelgrün mit weißem Blatt, goldgelben Tasten und einem Kampfmagier mit Schwert und Stab. Auch: Wizard score sheet, Stichansage, Punktezettel.">
+<meta name="theme-color" content="#0c3b22">
+<meta name="description" content="Digitaler Punkteblock für Wizard mit echten Karten. Inoffizielles Fanprojekt.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Alegreya Sans";src:url(fonts/alegreya-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Alegreya Sans";src:url(fonts/alegreya-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Alegreya Sans";src:url(fonts/alegreya-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Alegreya Sans";src:url(fonts/alegreya-sans-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Grenze Gotisch";src:url(fonts/grenze-gotisch-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{color-scheme:light;--robe:#0c3b22;--falte:#17573a;--samt:#1d7a48;--stern:#ffd21f;--gold:#c99400;--ink:#0a2114;--soft:#4d6356;--linie:#cddbd2;--rot:#c01722}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--robe);color:#fff;font:17px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;touch-action:manipulation;padding:0;background:none}
+:focus-visible{outline:3px solid var(--stern);outline-offset:2px}
+.blatt :focus-visible,details :focus-visible,summary:focus-visible,dialog :focus-visible{outline-color:var(--samt);outline-offset:-3px}
+[hidden]{display:none!important}
+h1,h2,.gross{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:800;line-height:1;margin:0}
+.gelb,.leise{min-height:52px;padding:8px 20px;border-radius:10px;font-weight:800;font-size:18px}
+.gelb{background:var(--stern);color:var(--ink)}.leise{background:var(--falte);color:#fff}
+dialog .leise{background:#e4eee7;color:var(--ink)}
+/* Geschmiedete Kanten */
+.gelb,.leise,.wahl button,.tasten button,.sonder button,header .reiter{border-radius:0;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+.gelb{box-shadow:inset 0 -5px var(--gold),inset 0 2px #fff3b0}.leise{box-shadow:inset 0 -5px #0a2f1b66}.gelb:active,.leise:active{box-shadow:none}
+.tasten button{box-shadow:inset 0 -4px #c3d5c9}.tasten button:disabled{box-shadow:none}
+.gelb:focus-visible,.leise:focus-visible,.wahl button:focus-visible,.tasten button:focus-visible,.sonder button:focus-visible,.reiter button:focus-visible{outline:3px solid var(--ink);outline-offset:-6px}
+.leise:focus-visible,.sonder button:focus-visible{outline-color:var(--stern)}dialog .leise:focus-visible,.sonder .ja:focus-visible{outline-color:var(--ink)}
+#install{max-width:720px;margin:auto;padding:0 20px calc(24px + env(safe-area-inset-bottom))}#start[hidden]~#install{display:none}#install p{margin:0 0 10px}
+/* Start */
+#start{max-width:720px;margin:auto;padding:0 max(20px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.kopf{position:relative;min-height:360px;margin-inline:-20px;padding-inline:20px;overflow:hidden;background:linear-gradient(112deg,transparent 52%,var(--falte) 52.2%);padding-top:calc(28px + env(safe-area-inset-top))}
+.kopf h1{position:relative;color:var(--stern);font-size:clamp(50px,15.5vw,84px);line-height:.84;text-shadow:0 3px 0 #04170c}
+.kopf p{position:relative;margin:14px 0 18px;max-width:6.6em}
+.kopf svg{position:absolute;right:-26px;bottom:0;height:232px;width:auto}
+.blatt{background:#fff;color:var(--ink)}
+#start .blatt{margin-inline:-20px;padding:22px 20px 24px}
+@media(min-width:720px){.kopf{background:none}.kopf svg{height:335px;right:0}.kopf p{max-width:none}#start .blatt{margin-bottom:20px}}
+#laeuft{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}#laeuft span{flex:1 1 180px}
+#start h2{font-size:28px;margin:28px 0 8px}#start h2:first-child{margin-top:0}
+.p{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--linie)}
+.p input{flex:1;height:52px;border:0;background:none;font-size:19px;font-weight:700;padding:0 6px}
+.p input::placeholder{color:#6c8175;font-weight:400}
+.p button{width:44px;height:48px;flex:none;display:grid;place-items:center;color:var(--soft)}
+.p .g{width:auto;padding:0 10px;height:36px;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px);font-size:15px;font-weight:700}.p .g[aria-pressed=true]{background:var(--stern);color:var(--ink)}
+.plus{height:48px;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.wahl{display:flex;flex-wrap:wrap;gap:8px}
+.wahl button{min-height:44px;padding:0 14px;border-radius:10px;background:#e4eee7;font-weight:700}
+.wahl button[aria-pressed=true]{background:var(--robe);color:#fff}.wahl button:disabled{opacity:.45;cursor:default}
+.erkl{margin:8px 0 0;color:var(--soft)}
+.schalter{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--linie)}
+.schalter span{flex:1}.schalter b{display:block}.schalter small{font-size:15px;color:var(--soft)}
+.schalter i{flex:none;width:52px;height:30px;border-radius:15px;background:#9db3a5;position:relative;transition:background .15s}
+.schalter i::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;left:3px;top:3px;transition:left .15s}
+.schalter[aria-checked=true] i{background:var(--samt)}.schalter[aria-checked=true] i::after{left:25px}.schalter:disabled{opacity:.45;cursor:default}
+#los{width:100%;margin-top:26px}
+#buchauf{width:100%;margin-top:14px}
+.fuss{font-size:15px;color:#cfe3d6;margin:20px 0 0}
+/* Spiel */
+#spiel{height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:4px;padding:6px 8px;grid-column:1/-1}
+header button{min-width:44px;height:44px;display:grid;place-items:center;font-weight:700;padding:0 8px;border-radius:10px}
+header .reiter{display:flex;margin-inline:auto;background:var(--falte);border-radius:10px}
+header .reiter button{padding:0 18px}.reiter [aria-pressed=true]{background:#fff;color:var(--ink)}
+#runde,#tafel{min-height:0;display:flex;flex-direction:column}
+.titel{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:6px 18px 12px}
+.titel h1{color:var(--stern);font-size:clamp(34px,10vw,46px)}.titel p{margin:0;text-align:right;line-height:1.25}.titel b{white-space:nowrap}
+.trumpf{display:inline-block;width:.8em;height:.8em;border-radius:3px;margin:0 5px 0 3px;vertical-align:-1px;box-shadow:0 0 0 1.5px #fff}
+.zeilen{flex:0 1 auto;overflow:auto}
+.z{display:flex;align-items:center;min-height:58px;border-bottom:1px solid var(--linie);padding-left:18px}
+.z:last-child{border:0}
+.z .n{flex:1;padding-right:8px}.z .n b{display:block;font-size:19px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.z .n small{font-size:15px;color:var(--soft)}
+.kz{width:80px;height:58px;font-size:27px;font-weight:800;font-variant-numeric:lining-nums tabular-nums;border-left:1px solid var(--linie);display:grid;place-items:center;flex:none}
+.kz.an{background:var(--stern)}.kz:disabled{cursor:default}.kz:disabled:empty{background:#f0f5f1}
+.kz s{font-size:17px;color:var(--soft)}
+.spalten{display:flex;justify-content:flex-end;background:#fff;color:var(--soft);font-size:15px;line-height:1;padding-top:9px}.spalten span{width:80px;text-align:center}
+.unten{margin-top:auto;padding:12px 12px 14px;display:flex;flex-direction:column;gap:10px}
+.stand{margin:0;padding:0 6px;font-weight:500;min-height:1.4em}
+.tasten{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:6px}
+.tasten button{height:50px;border-radius:9px;background:#fff;color:var(--ink);font-size:22px;font-weight:800;font-variant-numeric:lining-nums}
+.tasten button:active{background:var(--stern)}.tasten button:disabled{background:var(--falte);color:#9cc0aa;text-decoration:line-through;cursor:default}
+.knoepfe{display:flex;gap:8px}.knoepfe>*{flex:1}
+.sonder{display:flex;gap:8px}.sonder button{flex:1;min-height:44px;border-radius:9px;background:var(--falte);font-weight:700;padding:4px 10px}.sonder button.ja{background:#fff;color:var(--ink)}
+.pkt{width:86px;text-align:right;font-size:25px;font-weight:800;font-variant-numeric:lining-nums tabular-nums;padding-right:18px;flex:none}.pkt.neu{font-size:19px;padding:0;width:58px}.minus{color:var(--rot)}.gut{color:#0f6a3a}
+.platz{width:34px;height:38px;margin-right:12px;font-size:23px;color:#fff;background:var(--samt);flex:none;display:grid;place-items:center;padding-bottom:4px;clip-path:polygon(0 0,50% 9%,100% 0,100% 62%,50% 100%,0 62%)}
+.held{flex:0 1 250px;min-height:0;display:block;margin:auto auto 0;max-width:100%}.held+.unten{margin-top:0}
+.sieg{background:var(--stern)}.sieg small{color:var(--ink)!important}.sieg .platz{background:var(--ink);color:var(--stern)}
+@keyframes rein{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.frisch .z{animation:rein .38s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*70ms)}
+/* Tabelle */
+#tafel .rolle{overflow:auto;background:#fff;color:var(--ink);flex:0 1 auto}
+table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;font-variant-numeric:lining-nums tabular-nums}
+th{position:sticky;top:0;background:#fff;z-index:1;padding:10px 3px 6px;font-size:15px;border-bottom:2px solid var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+th:first-child,td:first-child{width:40px}
+td{text-align:center;border-bottom:1px solid var(--linie);border-left:1px solid var(--linie);height:48px;padding:2px;line-height:1.1}
+td:first-child{border-left:0;padding:0}td:first-child button{width:100%;height:46px;font-weight:800;color:#0f6a3a;text-decoration:underline;text-underline-offset:3px}
+td b{display:block;font-size:18px}td small{font-size:14px;color:var(--soft)}
+.offen td{color:#6c8175}td.geb{background:#fff3bf}
+.hinweis{padding:10px 18px;margin:0;font-size:15px;color:#cfe3d6}
+#spiel[data-t=runde] #tafel,#spiel[data-t=tafel] #runde{display:none}
+@media(min-width:860px){#spiel{grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:24px;padding-inline:24px}#spiel #runde,#spiel #tafel{display:flex!important}header .reiter{visibility:hidden}#tafel{padding-bottom:20px}}
+/* Anleitung */
+#buch{max-width:720px;margin:auto;min-height:100%;padding-bottom:env(safe-area-inset-bottom)}
+#buch h1{color:var(--stern);font-size:clamp(40px,12vw,56px);padding:4px 20px 18px}
+#buch header button{padding:0 12px;display:flex;align-items:center;gap:6px}#buch header svg{transform:rotate(-90deg)}
+details{border-bottom:1px solid var(--linie);background:#fff;color:var(--ink)}
+summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:58px;padding:8px 20px;font-size:20px;font-weight:800;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:10px;height:10px;border:solid var(--samt);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-3px,-3px)}[open]>summary::after{transform:rotate(225deg)}
+details>div{padding:0 20px 18px;max-width:38em}details p,details ol{margin:0 0 10px}details ol{padding-left:22px}details li{margin-bottom:8px}details li::marker{font-weight:800;color:var(--samt)}
+details h3{margin:18px 0 2px;font-size:18px}
+.bsp{width:auto;table-layout:auto;margin:0 0 12px}.bsp th,.bsp td,.bsp th:first-child,.bsp td:first-child{position:static;width:92px;height:38px;border-left:0;text-align:left;padding:4px 0}
+dialog{border:0;border-top:6px solid var(--stern);border-radius:0;padding:24px;width:min(460px,calc(100% - 32px));max-height:86dvh;overflow:auto;color:var(--ink);background:#fff}
+dialog::backdrop{background:#04170ccc}dialog h2{font-size:32px;margin-bottom:10px}dialog h3{margin:16px 0 2px;font-size:18px}dialog p{margin:0 0 8px}dialog .knoepfe{margin-top:18px;flex-wrap:wrap}dialog .knoepfe>*{flex:1 1 130px}
+dialog .wahl{margin:4px 0 12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="start"></main>
+<aside id="install" hidden><p id="installtext"></p><div class="knoepfe"><button class="leise" id="installzu">Nicht mehr zeigen</button><button class="gelb" id="installbtn" hidden>Installieren</button></div></aside>
+<main id="spiel" hidden></main>
+<main id="buch" hidden></main>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<script src="regeln.js"></script>
+<script src="anleitung.js"></script>
+<script src="app.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>
