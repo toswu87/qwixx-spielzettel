@@ -24,3 +24,8 @@ Klassisch, Gemixxt (Farben, Zahlen), Big Points, Double (zweites Kästchen, Dopp
 GitHub Pages: Settings > Pages > Deploy from a branch > `main` und `/docs`.
 
 Die Schrift Rubik steht unter der SIL Open Font License, siehe `docs/fonts/LICENSE.txt`.
+
+## Versionen
+
+- **Version 2** (`main`): echte Zettel als Vorschau in der Übersicht, „Weiterspielen“, Regeln und Punktetafel im Spiel, Zurück-Taste, größere Felder auf kleinen Handys.
+- **Version 1** (`version-1`): erster veröffentlichter Stand.

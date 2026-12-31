@@ -2,7 +2,9 @@
 {
 const $ = id => document.getElementById(id);
 const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const zeige = text => { if (!app) { $('installtext').textContent = text; $('install').hidden = false; } };
+let aus = false; try { aus = localStorage.getItem('qwixx-installhinweis') === 'aus'; } catch {}
+$('installzu').onclick = () => { $('install').hidden = true; try { localStorage.setItem('qwixx-installhinweis', 'aus'); } catch {} };
+const zeige = text => { if (!app && !aus) { $('installtext').textContent = text; $('install').hidden = false; } };
 let frage;
 addEventListener('beforeinstallprompt', e => {
   e.preventDefault(); frage = e;
@@ -11,6 +13,8 @@ addEventListener('beforeinstallprompt', e => {
 });
 $('installbtn').onclick = async () => { if (!frage) return; frage.prompt(); await frage.userChoice; frage = null; $('installbtn').hidden = true; };
 addEventListener('appinstalled', () => { $('install').hidden = true; });
+// Neue Version: einmal neu laden, aber nie mitten im Spiel. Der Spielstand bleibt gespeichert.
+if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if ($('game').hidden) location.reload(); }, { once: true });
 (async () => {
   try {
     await navigator.serviceWorker.register('sw.js');

@@ -3,22 +3,69 @@ const $ = id => document.getElementById(id), KEY = 'qwixx-zettel-1';
 let S = { v: null, logs: {}, lucky: ['', ''] };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 if (!VARIANTEN[S.v]) S.v = null;
+if (!VARIANTEN[S.zuletzt]) S.zuletzt = S.v || Object.keys(S.logs).find(k => VARIANTEN[k] && S.logs[k].length);
+if (!history.state?.zettel === !!S.v) S.v ? history.pushState({ zettel: 1 }, '') : history.replaceState(null, '');
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const log = () => S.logs[S.v] ||= [];
 const X = '<svg class="x" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M7 7Q17 21 34 33"/><path pathLength="1" d="M33 6Q23 17 6 34"/></svg>';
 const LOCK = '<svg width="20" height="22" aria-hidden="true"><path class="buegel" d="M5 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="2" y="10" width="16" height="11" rx="2.5" fill="currentColor"/></svg>';
-const THUMB = '<svg width="48" height="46" aria-hidden="true">' + ['#d7263d', '#f2b705', '#1c8c4e', '#1f5fbf'].map((c, i) => `<rect y="${i * 12}" width="48" height="10" fill="${c}"/>`).join('') + '</svg>';
 const CF = { r: '#d7263d', y: '#f2b705', g: '#1c8c4e', b: '#1f5fbf' };
 let timer;
 const toast = t => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(timer); timer = setTimeout(() => $('toast').hidden = true, 2600); };
 
-const gruppe = (k, v) => {
-  const alle = Object.entries(VARIANTEN).filter(([, w]) => w.gruppe === v.gruppe);
-  return alle[0][0] !== k ? '' : `<div class="pick">${THUMB}<span><strong>${v.name}</strong><small>${v.text}</small><span class="chips">${alle.map(([q, w]) => `<button class="btn" data-v="${q}" aria-label="${v.name}, Blatt ${w.blatt}">Blatt ${w.blatt}${(S.logs[q] || []).length ? ', läuft' : ''}</button>`).join('')}</span></span></div>`;
-};
 const FORM = ['<circle cx="20" cy="20" r="17"/>', '<path d="M20 1 39 20 20 39 1 20Z"/>', '<path d="M4 4H36V36H4Z"/>', '<path d="M13 3H27L37 13V27L27 37H13L3 27V13Z"/>', '<path d="M20 1l4 6 7-3 1 7 7 2-3 7 3 7-7 2-1 7-7-3-4 6-4-6-7 3-1-7-7-2 3-7-3-7 7-2 1-7 7 3Z"/>'];
 const form = k => `<svg class="form" viewBox="0 0 40 40" aria-hidden="true" fill="#fff" stroke="#16181d" stroke-width="2.5">${FORM[k]}</svg>`;
 const BONI = ['2 Kreuze', 'Je 1', '×2', '+13', '−5 = 0'], BONUSTEXT = ['zwei Kreuze in der schwächsten Reihe', 'je ein Kreuz in jeder Reihe', 'schwächste Reihe zählt doppelt', '13 Punkte', 'Fehlwürfe ohne Minuspunkte'], SYMBOL = ['Kreis', 'Raute', 'Quadrat', 'Achteck', 'Stern'];
+// Vorschau: der echte Zettel als Bild, mit den Kreuzen des laufenden Spiels
+const HELL = { r: '#fde3e6', y: '#fff3c9', g: '#dcf3e5', b: '#dfeafb' }, DUNKEL = { r: '#a3112a', y: '#6b4e00', g: '#0e5c31', b: '#17478f' }, INK = '#16181d';
+function vorschau(k, klein) { // klein: nur die besonderen Felder tragen Zahlen
+  const v = VARIANTEN[k], s = stand(v, S.logs[k] || []), n = v.nums[0].length, W = 45 + n * 33;
+  let y = 0, o = '', kn = '';
+  const T = (x, y, t, f, g = 15) => `<text x="${x}" y="${y}" font-size="${g}" fill="${f}">${t}</text>`;
+  const R = (x, y, w, h, rx, f, mehr = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${mehr}/>`;
+  const kr = (x, y) => `<path d="M${x - 11} ${y - 11}Q${x - 2} ${y} ${x + 11} ${y + 10}M${x + 10} ${y - 12}Q${x} ${y} ${x - 11} ${y + 11}" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`;
+  const mitte = i => 21 + i * 33, linie = `stroke="${INK}" stroke-width="2.4"`;
+  const farb = r => {
+    o += R(0, y, W, 40, 0, CF[FARBEN[r]]) + (v.cols ? R(0, y, W / 2, 40, 0, CF[v.cols[r][0]]) : '');
+    v.nums[r].forEach((z, i) => {
+      const c = v.cols ? v.cols[r][i] : FARBEN[r], x = mitte(i), m = y + 20, dop = v.dbl?.[r].includes(i), sy = v.sym?.[r + '-' + i];
+      const an = s.x[r].includes(i), weg = !an && (s.shut[r] || i < letzte(s.x[r])), ket = (v.kette || []).some(([a, q]) => q === i && (a === r || a + 1 === r));
+      if (v.cols) o += R(x - 16.5, y, 33, 40, 0, CF[c]);
+      o += `<g${weg ? ' opacity=".5"' : ''}>` + R(x - 15, y + 5, 30, 30, 5, v.ring?.[r].includes(i) ? '#fff' : HELL[c], v.ring?.[r].includes(i) ? linie : dop ? `stroke="${DUNKEL[c]}" stroke-width="1.6"` : '');
+      if (ket) o += `<circle cx="${x}" cy="${m}" r="13.5" fill="#fff" ${linie} stroke-dasharray="4 3"/>`;
+      if (sy !== undefined) o += `<svg x="${x - 15}" y="${m - 15}" width="30" height="30" viewBox="0 0 40 40" fill="#fff" stroke="${INK}" stroke-width="2.6">${FORM[sy]}</svg>`;
+      if (!klein || ket || v.ring?.[r].includes(i)) o += dop ? T(x - 6, m - 1, z, DUNKEL[c], 12) + T(x + 6, m + 12, z, DUNKEL[c], 12) : v.sub && i < n - 1 ? T(x - 3.5, m + 2, z, DUNKEL[c], 13) : T(x, m + (klein ? 7 : 5.5), z, DUNKEL[c], klein ? 19 : 15);
+      if (v.sub && i < n - 1) o += R(x + 5, m + 4, 8, 8, 1.5, s.sub[r].includes(i) ? INK : '#fff', `stroke="${DUNKEL[c]}"`);
+      o += '</g>' + (an ? kr(x, m) : '');
+    });
+    for (const [a, q] of v.kette || []) if (a === r) kn += `<path d="M${mitte(q)} ${y + 34}v16" ${linie}/>`;
+    o += `<circle cx="${W - 21}" cy="${y + 20}" r="14" fill="${s.shut[r] ? INK : '#fff'}"/><path d="M${W - 25} ${y + 19}v-3a4 4 0 0 1 8 0v3" ${s.shut[r] ? '' : `transform="rotate(-28 ${W - 25} ${y + 19})"`} fill="none" stroke="${s.shut[r] ? '#fff' : DUNKEL[FARBEN[r]]}" stroke-width="2"/>` + R(W - 27, y + 18, 12, 9, 2, s.shut[r] ? '#fff' : DUNKEL[FARBEN[r]]);
+    y += 43;
+  };
+  const bon = b => {
+    v.nums[v.bonus[b][0]].forEach((z, i) => { const [a, c] = v.bonus[b].map(q => FARBEN[q]), x = mitte(i); o += `<path d="M${x - 14} ${y + 17}a14 14 0 0 1 28 0Z" fill="${HELL[a]}"/><path d="M${x - 14} ${y + 17}a14 14 0 0 0 28 0Z" fill="${HELL[c]}"/><circle cx="${x}" cy="${y + 17}" r="14" fill="none" stroke="${CF[a]}" stroke-width="2"/>` + T(x, y + 22.5, z, INK) + (s.bonus[b].includes(i) ? kr(x, y + 17) : ''); });
+    y += 37;
+  };
+  if (v.bonus) { farb(0); bon(0); farb(1); farb(2); bon(1); farb(3); } else for (let r = 0; r < 4; r++) farb(r);
+  const leiste = v.leiste ? [...v.leiste] : v.sym ? BONI : v.tausch;
+  if (leiste) {
+    const w = (W - 9) / leiste.length; o += R(0, y, W, 40, 0, '#e6e8ed');
+    leiste.forEach((t, i) => {
+      const x = 4.5 + w * i, m = x + w / 2, an = (v.leiste ? s.leiste : v.sym ? s.frei : s.tausch).includes(i);
+      o += R(x + 1.5, y + 5, w - 3, 30, 5, '#fff') + (v.leiste ? R(m - 8, y + 12, 16, 16, 4, CF[t]) : v.sym ? `<svg x="${m - 37}" y="${y + 10}" width="20" height="20" viewBox="0 0 40 40" fill="#fff" stroke="${INK}" stroke-width="3.5">${FORM[i]}</svg>` + T(m + 12, y + 24, t, INK, 10.5) : T(m, y + 25, t.join('⇄'), INK, 13)) + (an ? kr(v.sym ? m - 27 : m, y + 20) : '');
+    });
+    y += 43;
+  }
+  return `<svg class="bild" viewBox="0 0 ${W} ${y - 3}" aria-hidden="true">${o}${kn}</svg>`;
+}
+const laeuft = k => (S.logs[k] || []).length > 0;
+const status = k => { const s = stand(VARIANTEN[k], S.logs[k]); return `${s.ende ? 'Fertig' : 'Läuft'}, ${zahlwort(s.total)}`; }, zahlwort = n => `${n} ${n === 1 ? 'Punkt' : 'Punkte'}`;
+const karte = (k, v) => {
+  const kopf = `<strong>${v.name}${!v.gruppe && laeuft(k) ? ` <em>${status(k)}</em>` : ''}</strong><small>${v.text}</small>`;
+  if (!v.gruppe) return `<button class="karte" data-v="${k}"><span class="rahmen">${vorschau(k)}</span>${kopf}</button>`;
+  const alle = Object.entries(VARIANTEN).filter(([, w]) => w.gruppe === v.gruppe);
+  return alle[0][0] !== k ? '' : `<div class="karte"><span class="blaetter">${alle.map(([q, w]) => `<button data-v="${q}" aria-label="${v.name}, Blatt ${w.blatt}${laeuft(q) ? ', ' + status(q) : ''}"><span class="rahmen">${vorschau(q, true)}</span><span>Blatt ${w.blatt}${laeuft(q) ? ' <b>läuft</b>' : ''}</span></button>`).join('')}</span>${kopf}</div>`;
+};
 function strip(v, s) {
   let z = '';
   if (v.leiste) z = [...v.leiste].map((c, i) => { const x = s.leiste.includes(i), r = FARBEN.indexOf(c), weg = !x && (s.shut[r] || i < letzte(s.leiste)); return `<div class="z ${c}${weg ? ' gone' : ''}" data-k="l:${i}" role="img" aria-label="Leiste ${i + 1}, ${NAMEN[r]}${x ? ', benutzt' : weg ? ', verfallen' : ''}"><b></b>${x ? X : ''}</div>`; }).join('');
@@ -32,7 +79,7 @@ let alt = null, zaehlt = 0, danach = 0;
 const spaeter = (f, ms) => { clearTimeout(danach); const n = log().length, k = S.v; danach = setTimeout(() => { if (S.v === k && log().length === n) f(); }, ruhig.matches ? 0 : ms); };
 function bewege(s) {
   const war = alt; alt = { v: S.v, folge: s.folge, total: s.total, pkt: s.pkt, n: log().length };
-  cancelAnimationFrame(zaehlt); $('total').textContent = s.total;
+  cancelAnimationFrame(zaehlt); $('sum').textContent = s.total;
   if (ruhig.matches) return 0;
   const an = (el, name) => { el.classList.remove(name); void el.offsetWidth; el.classList.add(name); };
   if (!war || war.v !== S.v || (!alt.n && war.n > 1)) { an($('lines'), 'start'); return 0; }
@@ -53,7 +100,7 @@ function bewege(s) {
   const dauer = Math.max(0, neu.length - 1) * TAKT, d = s.total - war.total;
   if (d) {
     if (neu.length) { const f = document.createElement('span'); f.className = 'plus' + (d < 0 ? ' minus' : ''); f.textContent = (d > 0 ? '+' : '−') + Math.abs(d); document.querySelectorAll('.plus').forEach(a => a.remove()); $('total').parentNode.append(f); setTimeout(() => f.remove(), 1100); }
-    const t0 = performance.now(), lauf = t => { const q = Math.min(1, Math.max(0, (t - t0) / (350 + dauer))); $('total').textContent = Math.round(war.total + d * q); if (q < 1) zaehlt = requestAnimationFrame(lauf); };
+    const t0 = performance.now(), lauf = t => { const q = Math.min(1, Math.max(0, (t - t0) / (350 + dauer))); $('sum').textContent = Math.round(war.total + d * q); if (q < 1) zaehlt = requestAnimationFrame(lauf); };
     lauf(t0);
   }
   return neu.length ? dauer + 650 : 0;
@@ -73,17 +120,21 @@ function draw() {
   $('toast').hidden = true; $('home').hidden = !!S.v; $('game').hidden = !S.v;
   if (!S.v) {
     alt = null;
-    $('list').innerHTML = Object.entries(VARIANTEN).map(([k, v]) => v.gruppe ? gruppe(k, v) : `<button class="pick" data-v="${k}">${THUMB}<span><strong>${v.name}</strong><small>${v.text}</small></span>${(S.logs[k] || []).length ? '<em>Läuft</em>' : ''}</button>`).join('');
+    $('list').innerHTML = Object.entries(VARIANTEN).map(([k, v]) => karte(k, v)).join('');
+    const w = laeuft(S.zuletzt) ? S.zuletzt : null;
+    $('weiter').hidden = !w;
+    if (w) { const s = stand(VARIANTEN[w], S.logs[w]); $('weiter').dataset.v = w; $('weiter').innerHTML = `<span>${s.ende ? 'Letztes Spiel ansehen' : 'Weiterspielen'}</span><small>${VARIANTEN[w].kurz || VARIANTEN[w].name}, ${zahlwort(s.total)}</small>`; }
     return;
   }
   const v = VARIANTEN[S.v], s = stand(v, log());
   $('name').textContent = v.kurz || v.name; $('hint').textContent = s.ende ? 'Spielende. Tippe auf die Punkte für die Wertung.' : v.hint;
   const kt = {}; for (const [o, c] of v.kette || []) { kt[o + '-' + c] = ' kt oben'; kt[o + 1 + '-' + c] = ' kt'; }
-  const farb = r => `<div class="line ${FARBEN[r]}${v.sub ? ' sub' : ''}${v.cols ? ' mix ' : ''}"${v.cols ? ` style="--e:${CF[v.cols[r][0]]}"` : ''}>` + v.nums[r].map((n, i) => {
+  const farb = r => `<div class="line ${FARBEN[r]}${v.sub ? ' sub' : ''}${v.cols ? ' mix' : ''}${v.ends > 1 ? ' lang' : ''}"${v.cols ? ` style="--e:${CF[v.cols[r][0]]}"` : ''}>` + v.nums[r].map((n, i) => {
     const x = s.x[r].includes(i), gone = !x && (s.shut[r] || i < letzte(s.x[r]));
     const c = v.cols ? v.cols[r][i] : '', dop = v.dbl?.[r].includes(i), sy = v.sym?.[r + '-' + i], ring = v.ring?.[r].includes(i);
-    const mehr = (ring ? v.treppe ? ', Stufe' : ', Bonusfeld' : '') + (dop ? ', zählt doppelt' : '') + (sy !== undefined ? ', ' + SYMBOL[sy] : '') + (kt[r + '-' + i] ? ', Kettenfeld' : '');
-    return `<button class="f ${c}${gone ? ' gone' : ''}${ring ? ' ring' : ''}${dop ? ' dop' : ''}${kt[r + '-' + i] || ''}" data-k="x:${r}-${i}" data-r="${r}" data-i="${i}" aria-label="${NAMEN[c ? FARBEN.indexOf(c) : r]} ${n}${mehr}${x ? ', angekreuzt' : gone ? ', gesperrt' : ''}${s.sub[r].includes(i) ? ', zweimal' : ''}">${sy !== undefined ? form(sy) : ''}<span class="n">${dop ? `<sup>${n}</sup><sub>${n}</sub>` : n}</span>${x ? X : ''}${v.sub && i < 11 - v.ends ? `<i data-k="s:${r}-${i}">${s.sub[r].includes(i) ? '<b>×</b>' : ''}</i>` : ''}</button>`;
+    const zu = !x && !gone && i >= v.nums[r].length - v.ends && s.eigene[r] < v.need;
+    const mehr = (zu ? `, erst ab ${v.need} Kreuzen` : '') + (ring ? v.treppe ? ', Stufe' : ', Bonusfeld' : '') + (dop ? ', zählt doppelt' : '') + (sy !== undefined ? ', ' + SYMBOL[sy] : '') + (kt[r + '-' + i] ? ', Kettenfeld' : '');
+    return `<button class="f ${c}${gone ? ' gone' : ''}${x ? ' an' : ''}${zu ? ' zu' : ''}${ring ? ' ring' : ''}${dop ? ' dop' : ''}${kt[r + '-' + i] || ''}" data-k="x:${r}-${i}" data-r="${r}" data-i="${i}" aria-label="${NAMEN[c ? FARBEN.indexOf(c) : r]} ${n}${mehr}${x ? ', angekreuzt' : gone ? ', gesperrt' : ''}${s.sub[r].includes(i) ? ', zweimal' : ''}">${sy !== undefined ? form(sy) : ''}<span class="n">${dop ? `<sup>${n}</sup><sub>${n}</sub>` : n}${zu ? `<small>ab ${v.need}×</small>` : ''}</span>${x ? X : ''}${v.sub && i < 11 - v.ends ? `<i data-k="s:${r}-${i}">${s.sub[r].includes(i) ? '<b>×</b>' : ''}</i>` : ''}</button>`;
   }).join('') + `<button class="lock${s.shut[r] ? ' on' : ''}" data-k="c:${r}" data-c="${r}" aria-label="${NAMEN[r]} ${s.shut[r] ? 'ist geschlossen' : 'schließen, weil jemand anderes abgeschlossen hat'}">${LOCK}</button><div class="pts" data-p="${r}">${s.pkt[r]}</div></div>`;
   const L = ['#fde3e6', '#fff3c9', '#dcf3e5', '#dfeafb'], D = ['#d7263d', '', '#1c8c4e', ''];
   const bon = b => { const [a, z] = v.bonus[b]; return `<div class="line bonus" style="--a:${L[a]};--z:${L[z]};--e:${D[a]}">` + v.nums[a].map((n, i) => {
@@ -101,19 +152,32 @@ function zug(e, el) {
   const v = VARIANTEN[S.v], w = stand(v, log());
   if (w.wahl && e.t !== 'w') return waehlen(w);
   if (e.nein) { if (el && !ruhig.matches) { el.classList.remove('nein'); void el.offsetWidth; el.classList.add('nein'); } return toast(e.nein); }
-  log().push(e); save(); const ms = draw();
+  log().push(e); save(); navigator.vibrate?.(12); const ms = draw();
   const s = stand(v, log());
-  if (s.wahl) spaeter(() => waehlen(s), ms); else if (s.ende) spaeter(() => { wertung(); konfetti(); }, ms); else if (e.t === 'e') toast(`${v.tausch[e.i][0]} wird ${v.tausch[e.i][1]} oder umgekehrt. Jetzt die neue Zahl ankreuzen.`);
+  if (s.wahl) spaeter(() => waehlen(s), ms); else if (s.ende) spaeter(() => { wertung(); konfetti(); }, ms); else if (e.t === 'c') toast(`${NAMEN[e.r]} ist für alle geschlossen. Falsch getippt? „Rückgängig“ öffnet die Reihe wieder.`); else if (e.t === 'e') toast(`${v.tausch[e.i][0]} wird ${v.tausch[e.i][1]} oder umgekehrt. Jetzt die neue Zahl ankreuzen.`);
 }
 const waehlen = s => dialog(`<h2 id="boxh">Bonus: zwei Kreuze</h2><p>Mehrere Reihen haben gleich wenige Kreuze. Welche bekommt den Bonus?</p><nav>${s.wahl.map(r => `<button class="btn farbe ${FARBEN[r]}" data-w="${r}">${NAMEN[r]}</button>`).join('')}<button class="btn" data-a="undo">Rückgängig</button></nav>`);
 let vorher;
-const dialog = html => { vorher = document.activeElement?.id; $('box').innerHTML = html; $('veil').hidden = false; $('box').querySelector('button').focus(); };
-const zu = () => { $('veil').hidden = true; if (vorher) $(vorher)?.focus(); };
+const dialog = html => { if ($('veil').hidden) vorher = document.activeElement?.id; $('box').innerHTML = html; $('veil').hidden = false; $('game').inert = true; $('box').querySelector('button').focus(); };
+const zu = () => { $('veil').hidden = true; $('game').inert = false; if (vorher) $(vorher)?.focus(); };
 function wertung() {
   const s = stand(VARIANTEN[S.v], log());
-  dialog(`<h2 id="boxh">${s.ende ? 'Spielende' : 'Zwischenstand'}</h2>` + NAMEN.map((n, r) => `<div class="s ${FARBEN[r]}"><span>${n}, ${s.zahl[r]} ${s.zahl[r] === 1 ? 'Kreuz' : 'Kreuze'}</span><span>${s.pkt[r]}</span></div>`).join('') + `${s.extra.map(([t, n]) => `<div class="s n"><span>${t}</span><span>${n}</span></div>`).join('')}<div class="s n"><span>Fehlwürfe</span><span>${s.minus ? '−' + s.minus : 0}</span></div><div class="s n t"><span>Gesamt</span><span>${s.total}</span></div><nav><button class="btn dark" data-a="zu">Zum Zettel</button><button class="btn" data-a="neu">Neues Spiel</button></nav>`);
+  dialog(`<h2 id="boxh">${s.ende ? 'Spielende' : 'Zwischenstand'}</h2>` + NAMEN.map((n, r) => `<div class="s ${FARBEN[r]}"><span>${n}, ${s.zahl[r]} ${s.zahl[r] === 1 ? 'Kreuz' : 'Kreuze'}</span><span>${s.pkt[r]}</span></div>`).join('') + `${s.extra.map(([t, n]) => `<div class="s n"><span>${t}</span><span>${n}</span></div>`).join('')}<div class="s n"><span>Fehlwürfe</span><span>${s.minus ? '−' + s.minus : 0}</span></div><div class="s n t"><span>Gesamt</span><span>${s.total}</span></div><nav><button class="btn dark" data-a="zu">Zum Zettel</button><button class="btn" data-a="${s.ende ? 'neu' : 'frage'}">Neues Spiel</button></nav>`);
 }
-$('list').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { S.v = b.dataset.v; save(); draw(); wach(); offeneWahl(); } };
+const frage = () => dialog('<h2 id="boxh">Neues Spiel beginnen?</h2><p>Alle Kreuze auf diesem Zettel werden gelöscht.</p><nav><button class="btn" data-a="zu">Abbrechen</button><button class="btn dark" data-a="neu">Zettel leeren</button></nav>');
+function regeln() {
+  const v = VARIANTEN[S.v], paare = Array.from({ length: v.cap }, (_, i) => `<span><small>${i + 1}</small>${punkte(i + 1)}</span>`).join('');
+  dialog(`<h2 id="boxh">${v.kurz || v.name}</h2><p>${v.text}</p><p>${v.hint}</p><h3>Punkte je Reihe</h3><div class="tafel" role="img" aria-label="Kreuze und Punkte">${paare}</div><p class="klein">Oben die Kreuze, darunter die Punkte. Jeder Fehlwurf kostet 5 Punkte.</p><h3>Reihen schließen</h3><p>Das letzte Feld braucht mindestens ${v.need} Kreuze in der Reihe und bringt mit dem Schloss ein Kreuz extra. Hat jemand anderes eine Reihe abgeschlossen, tippe bei dir auf das Schloss.</p><p>Das Spiel endet mit zwei geschlossenen Reihen oder dem vierten Fehlwurf.</p><nav><button class="btn dark" data-a="zu">Zum Zettel</button></nav>`);
+}
+history.scrollRestoration = 'manual';
+let rolle = 0;
+const oeffne = k => { rolle = scrollY; S.v = S.zuletzt = k; save(); draw(); scrollTo(0, 0); wach(); offeneWahl(); };
+$('home').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { oeffne(b.dataset.v); history.pushState({ zettel: 1 }, ''); } };
+addEventListener('popstate', e => {
+  if (!S.v) { if (e.state?.zettel && S.zuletzt) oeffne(S.zuletzt); return; }
+  if (!$('veil').hidden) { history.pushState({ zettel: 1 }, ''); if (!stand(VARIANTEN[S.v], log()).wahl) zu(); return; }
+  S.v = null; save(); draw(); scrollTo(0, rolle); document.querySelector(`#list [data-v="${S.zuletzt}"]`)?.focus({ preventScroll: true });
+});
 $('lines').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   const v = VARIANTEN[S.v], s = stand(v, log()), d = b.dataset;
@@ -122,10 +186,11 @@ $('lines').onclick = e => {
 };
 $('misses').onclick = e => { if (!e.target.closest('button')) return; const s = stand(VARIANTEN[S.v], log()); zug(s.ende ? { nein: 'Das Spiel ist zu Ende.' } : { t: 'm' }); };
 $('undo').onclick = () => { log().pop(); save(); draw(); };
-$('back').onclick = () => { S.v = null; save(); draw(); };
+$('back').onclick = () => history.back();
 $('total').onclick = wertung;
-$('new').onclick = () => log().length ? dialog('<h2 id="boxh">Neues Spiel beginnen?</h2><p>Alle Kreuze auf diesem Zettel werden gelöscht.</p><nav><button class="btn" data-a="zu">Abbrechen</button><button class="btn dark" data-a="neu">Zettel leeren</button></nav>') : toast('Der Zettel ist schon leer.');
-$('veil').onclick = e => { const w = e.target.closest('[data-w]'); if (w) { zu(); return zug({ t: 'w', r: +w.dataset.w }); } const offen = S.v && stand(VARIANTEN[S.v], log()).wahl; const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'neu') { S.logs[S.v] = []; save(); draw(); } if (a === 'undo') { log().pop(); save(); draw(); } if (a || (!offen && e.target === $('veil'))) zu(); };
+$('new').onclick = () => log().length ? frage() : toast('Der Zettel ist schon leer.');
+$('hilfe').onclick = regeln;
+$('veil').onclick = e => { const w = e.target.closest('[data-w]'); if (w) { zu(); return zug({ t: 'w', r: +w.dataset.w }); } const offen = S.v && stand(VARIANTEN[S.v], log()).wahl; const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'frage') return frage(); if (a === 'neu') { S.logs[S.v] = []; save(); draw(); } if (a === 'undo') { log().pop(); save(); draw(); } if (a || (!offen && e.target === $('veil'))) zu(); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('veil').hidden && !(S.v && stand(VARIANTEN[S.v], log()).wahl)) zu(); });
 ['lucky1', 'lucky2'].forEach((id, k) => $(id).oninput = e => { S.lucky[k] = e.target.value = e.target.value.replace(/\D/g, ''); save(); });
 // Bildschirm beim Spielen anlassen, wo das erlaubt ist
