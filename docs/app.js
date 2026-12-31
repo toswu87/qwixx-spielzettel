@@ -14,7 +14,8 @@ let timer;
 const toast = t => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(timer); timer = setTimeout(() => $('toast').hidden = true, 2600); };
 
 const FORM = ['<circle cx="20" cy="20" r="17"/>', '<path d="M20 1 39 20 20 39 1 20Z"/>', '<path d="M4 4H36V36H4Z"/>', '<path d="M13 3H27L37 13V27L27 37H13L3 27V13Z"/>', '<path d="M20 1l4 6 7-3 1 7 7 2-3 7 3 7-7 2-1 7-7-3-4 6-4-6-7 3-1-7-7-2 3-7-3-7 7-2 1-7 7 3Z"/>'];
-const form = k => `<svg class="form" viewBox="0 0 40 40" aria-hidden="true" fill="#fff" stroke="#16181d" stroke-width="2.5">${FORM[k]}</svg>`;
+const form = k => `<svg class="form" viewBox="0 0 40 40" aria-hidden="true" stroke-width="2.5">${FORM[k]}</svg>`;
+const PFEILE = '<svg width="12" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4.500h9.500L7.500 1.500M11 9.500H1.500l3 3"/></svg>';
 const BONI = ['2 Kreuze', 'Je 1', '×2', '+13', '−5 = 0'], BONUSTEXT = ['zwei Kreuze in der schwächsten Reihe', 'je ein Kreuz in jeder Reihe', 'schwächste Reihe zählt doppelt', '13 Punkte', 'Fehlwürfe ohne Minuspunkte'], SYMBOL = ['Kreis', 'Raute', 'Quadrat', 'Achteck', 'Stern'];
 // Vorschau: der echte Zettel als Bild, mit den Kreuzen des laufenden Spiels
 const HELL = { r: '#fde3e6', y: '#fff3c9', g: '#dcf3e5', b: '#dfeafb' }, DUNKEL = { r: '#a3112a', y: '#6b4e00', g: '#0e5c31', b: '#17478f' }, INK = '#16181d';
@@ -28,31 +29,36 @@ function vorschau(k, klein, leer) { // klein: nur die besonderen Felder tragen Z
   const farb = r => {
     o += R(0, y, W, 40, 0, CF[FARBEN[r]]) + (v.cols ? R(0, y, W / 2, 40, 0, CF[v.cols[r][0]]) : '');
     v.nums[r].forEach((z, i) => {
-      const c = v.cols ? v.cols[r][i] : FARBEN[r], x = mitte(i), m = y + 20, dop = v.dbl?.[r].includes(i), sy = v.sym?.[r + '-' + i];
+      const ring = v.ring?.[r].includes(i), c = v.cols ? v.cols[r][i] : FARBEN[r], x = mitte(i), m = y + 20, dop = v.dbl?.[r].includes(i), sy = v.sym?.[r + '-' + i];
       const an = s.x[r].includes(i), weg = !an && (s.shut[r] || i < letzte(s.x[r])), ket = (v.kette || []).some(([a, q]) => q === i && (a === r || a + 1 === r));
       if (v.cols) o += R(x - 16.5, y, 33, 40, 0, CF[c]);
-      o += `<g${weg ? ' opacity=".5"' : ''}>` + R(x - 15, y + 5, 30, 30, 5, v.ring?.[r].includes(i) ? '#fff' : HELL[c], v.ring?.[r].includes(i) ? linie : dop ? `stroke="${DUNKEL[c]}" stroke-width="1.6"` : '');
-      if (ket) o += `<circle cx="${x}" cy="${m}" r="13.5" fill="#fff" ${linie} stroke-dasharray="4 3"/>`;
-      if (sy !== undefined) o += `<svg x="${x - 15}" y="${m - 15}" width="30" height="30" viewBox="0 0 40 40" fill="#fff" stroke="${INK}" stroke-width="2.6">${FORM[sy]}</svg>`;
-      if (!klein || ket || v.ring?.[r].includes(i)) o += dop ? T(x - 6, m - 1, z, DUNKEL[c], 12) + T(x + 6, m + 12, z, DUNKEL[c], 12) : v.sub && i < n - 1 ? T(x - 3.5, m + 2, z, DUNKEL[c], 13) : T(x, m + (klein ? 7 : 5.5), z, DUNKEL[c], klein ? 19 : 15);
-      if (v.sub && i < n - 1) o += R(x + 5, m + 4, 8, 8, 1.5, s.sub[r].includes(i) ? INK : '#fff', `stroke="${DUNKEL[c]}"`);
+      o += `<g${weg ? ' opacity=".5"' : ''}>` + R(x - 15, y + 5, 30, 30, 5, ring || ket ? INK : HELL[c]);
+      if (dop) o += `<path d="M${x + 15} ${y + 5}v25a5 5 0 0 1 -5 5h-25Z" fill="${DUNKEL[c]}"/>`;
+      const an2 = an && (ring || ket || sy !== undefined); if (an2) o += R(x - 13, y + 7, 26, 26, 4, '#fff');
+      if (sy !== undefined) o += `<svg x="${x - 15}" y="${m - 15}" width="30" height="30" viewBox="0 0 40 40" fill="${an ? '#fff' : INK}" stroke="${INK}" stroke-width="2.6">${FORM[sy]}</svg>`;
+      const fz = !an2 && (ring || ket || sy !== undefined) ? '#fff' : DUNKEL[c], dreh = k === 'gemixxtb' ? ` transform="rotate(${[-7, 6, 11][i % 3]} ${x} ${m})"` : '';
+      if (!klein || ket || v.ring?.[r].includes(i)) o += dop ? T(x - 6, m - 1, z, DUNKEL[c], 12) + T(x + 7, m + 12, z, '#fff', 12) : v.sub && i < n - 1 ? T(x, m + 1, z, DUNKEL[c], 13) : `<g${dreh}>` + T(x, m + (klein ? 7 : 5.5), z, fz, sy === undefined ? klein ? 19 : 15 : 13) + '</g>';
+      if (v.sub && i < n - 1) o += `<path d="M${x - 15} ${m + 6}h30v4a5 5 0 0 1 -5 5h-20a5 5 0 0 1 -5 -5Z" fill="${s.sub[r].includes(i) ? INK : CF[c]}" opacity=".45"/>`;
       o += '</g>' + (an ? kr(x, m) : '');
     });
-    for (const [a, q] of v.kette || []) if (a === r) kn += `<path d="M${mitte(q)} ${y + 34}v16" ${linie}/>`;
+    for (const [a, q] of v.kette || []) if (a === r) kn += `<path d="M${mitte(q)} ${y + 33}v18" stroke="${INK}" stroke-width="10"/>`;
     o += `<circle cx="${W - 21}" cy="${y + 20}" r="14" fill="${s.shut[r] ? INK : '#fff'}"/><path d="M${W - 25} ${y + 19}v-3a4 4 0 0 1 8 0v3" ${s.shut[r] ? '' : `transform="rotate(-28 ${W - 25} ${y + 19})"`} fill="none" stroke="${s.shut[r] ? '#fff' : DUNKEL[FARBEN[r]]}" stroke-width="2"/>` + R(W - 27, y + 18, 12, 9, 2, s.shut[r] ? '#fff' : DUNKEL[FARBEN[r]]);
     y += 43;
   };
   const bon = b => {
-    v.nums[v.bonus[b][0]].forEach((z, i) => { const [a, c] = v.bonus[b].map(q => FARBEN[q]), x = mitte(i); o += `<path d="M${x - 14} ${y + 17}a14 14 0 0 1 28 0Z" fill="${HELL[a]}"/><path d="M${x - 14} ${y + 17}a14 14 0 0 0 28 0Z" fill="${HELL[c]}"/><circle cx="${x}" cy="${y + 17}" r="14" fill="none" stroke="${CF[a]}" stroke-width="2"/>` + T(x, y + 22.5, z, INK) + (s.bonus[b].includes(i) ? kr(x, y + 17) : ''); });
+    const [p, q] = v.bonus[b].map(q => CF[FARBEN[q]]); y -= 3; o += R(0, y, W, 20.5, 0, p) + R(0, y + 20, W, 20, 0, q); y += 3;
+    v.nums[v.bonus[b][0]].forEach((z, i) => { const [a, c] = v.bonus[b].map(q => FARBEN[q]), x = mitte(i); o += `<path d="M${x - 14} ${y + 17}a14 14 0 0 1 28 0Z" fill="${HELL[a]}"/><path d="M${x - 14} ${y + 17}a14 14 0 0 0 28 0Z" fill="${HELL[c]}"/>` + T(x, y + 22.5, z, INK) + (s.bonus[b].includes(i) ? kr(x, y + 17) : ''); });
     y += 37;
   };
   if (v.bonus) { farb(0); bon(0); farb(1); farb(2); bon(1); farb(3); } else for (let r = 0; r < 4; r++) farb(r);
+  const stufen = v.treppe ? v.ring.flatMap((f, r) => f.map(i => [i, r])).sort((a, b) => a[0] - b[0]) : [];
+  if (v.treppe) kn += `<path d="M${stufen.map(([i, r]) => `${mitte(i)} ${r * 43 + 20}`).join('L')}" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>` + stufen.map(([i, r]) => s.x[r].includes(i) ? R(mitte(i) - 13, r * 43 + 7, 26, 26, 4, '#fff') + kr(mitte(i), r * 43 + 20) : T(mitte(i), r * 43 + (klein ? 27 : 25.5), v.nums[r][i], '#fff', klein ? 19 : 15)).join('');
   const leiste = v.leiste ? [...v.leiste] : v.sym ? BONI : v.tausch;
   if (leiste) {
-    const w = (W - 9) / leiste.length; o += R(0, y, W, 40, 0, '#e6e8ed');
+    const w = (W - 9) / leiste.length; o += R(0, y, W, 40, 0, INK);
     leiste.forEach((t, i) => {
       const x = 4.5 + w * i, m = x + w / 2, an = (v.leiste ? s.leiste : v.sym ? s.frei : s.tausch).includes(i);
-      o += R(x + 1.5, y + 5, w - 3, 30, 5, '#fff') + (v.leiste ? R(m - 8, y + 12, 16, 16, 4, CF[t]) : v.sym ? `<svg x="${m - 37}" y="${y + 10}" width="20" height="20" viewBox="0 0 40 40" fill="#fff" stroke="${INK}" stroke-width="3.5">${FORM[i]}</svg>` + T(m + 12, y + 24, t, INK, 10.5) : T(m, y + 25, t.join('⇄'), INK, 13)) + (an ? kr(v.sym ? m - 27 : m, y + 20) : '');
+      o += R(x + 1.5, y + 5, w - 3, 30, 5, v.leiste ? CF[t] : '#fff') + (v.leiste ? '' : v.sym ? `<svg x="${m - 37}" y="${y + 10}" width="20" height="20" viewBox="0 0 40 40" fill="${INK}" stroke="${INK}" stroke-width="2">${FORM[i]}</svg>` + T(m + 12, y + 24, t, INK, 10.5) : T(m, y + 25, t.join('⇄'), INK, 13)) + (an ? kr(v.sym ? m - 27 : m, y + 20) : '');
     });
     y += 43;
   }
@@ -68,9 +74,9 @@ const karte = (k, v) => {
 };
 function strip(v, s) {
   let z = '';
-  if (v.leiste) z = [...v.leiste].map((c, i) => { const x = s.leiste.includes(i), r = FARBEN.indexOf(c), weg = !x && (s.shut[r] || i < letzte(s.leiste)); return `<div class="z ${c}${weg ? ' gone' : ''}" data-k="l:${i}" role="img" aria-label="Leiste ${i + 1}, ${NAMEN[r]}${x ? ', benutzt' : weg ? ', verfallen' : ''}"><b></b>${x ? X : ''}</div>`; }).join('');
-  if (v.sym) z = BONI.map((t, k) => { const x = s.frei.includes(k); return `<div class="z breit${x ? ' an' : ''}" data-k="f:${k}" role="img" aria-label="${SYMBOL[k]}: ${BONUSTEXT[k]}${x ? ', freigeschaltet' : ''}"><span class="fm">${form(k)}${x ? X : ''}</span><span>${t}</span></div>`; }).join('');
-  if (v.tausch) z = v.tausch.map(([a, b], i) => { const x = s.tausch.includes(i), weg = !x && i < letzte(s.tausch); return `<button class="z t${weg ? ' gone' : ''}" data-k="e:${i}" data-e="${i}" aria-label="Tausche ${a} und ${b}${x ? ', benutzt' : weg ? ', verfallen' : ''}">${a}⇄${b}${x ? X : ''}</button>`; }).join('');
+  if (v.leiste) { let dran = letzte(s.leiste) + 1; while (dran < 12 && s.shut[FARBEN.indexOf(v.leiste[dran])]) dran++; z = [...v.leiste].map((c, i) => { const x = s.leiste.includes(i), r = FARBEN.indexOf(c), weg = !x && (s.shut[r] || i < letzte(s.leiste)); return `<div class="z stein ${c}${weg ? ' gone' : ''}${i === dran && !s.ende ? ' dran' : ''}" data-k="l:${i}" role="img" aria-label="Leiste ${i + 1}, ${NAMEN[r]}${x ? ', benutzt' : weg ? ', verfallen' : i === dran ? ', als Nächstes' : ''}">${x ? X : ''}</div>`; }).join(''); }
+  if (v.sym) z = BONI.map((t, k) => { const x = s.frei.includes(k), n = Object.keys(v.sym).filter(f => v.sym[f] === k && s.x[+f[0]].includes(+f.slice(2))).length; return `<div class="z breit${x ? ' an' : ''}" data-k="f:${k}" role="img" aria-label="${SYMBOL[k]}: ${BONUSTEXT[k]}, ${x ? 'freigeschaltet' : n + ' von 2 Feldern'}"><span class="fm">${form(k)}${x ? X : ''}</span><span>${t}<span class="paar"><u${n > 0 ? ' class="an"' : ''}></u><u${n > 1 ? ' class="an"' : ''}></u></span></span></div>`; }).join('');
+  if (v.tausch) z = v.tausch.map(([a, b], i) => { const x = s.tausch.includes(i), weg = !x && i < letzte(s.tausch); return `<button class="z t tausch${weg ? ' gone' : ''}" data-k="e:${i}" data-e="${i}" aria-label="Tausche ${a} und ${b}${x ? ', benutzt' : weg ? ', verfallen' : ''}"><span>${a}</span>${PFEILE}<span>${b}</span>${x ? X : ''}</button>`; }).join('');
   return z && `<div class="line strip">${z}</div>`;
 }
 // Animationen: vergleicht den Ablauf vor und nach dem Zug und spielt nur ab, was neu ist
@@ -116,6 +122,16 @@ function konfetti() {
   }
   setTimeout(() => box.remove(), 4400);
 }
+// Verbindungen zwischen Feldern: die Treppe als Band, die Kette als Glieder
+function wege() {
+  const v = S.v && VARIANTEN[S.v]; $('wege')?.remove(); if (!v?.treppe && !v?.kette) return;
+  const m = (r, i) => { const f = document.querySelector(`[data-k="x:${r}-${i}"]`), l = f.parentNode; return [l.offsetLeft + f.offsetLeft + f.offsetWidth / 2, l.offsetTop + f.offsetTop + f.offsetHeight / 2]; };
+  let d = '';
+  if (v.treppe) d = `<path stroke-width="7" d="M${v.ring.flatMap((f, r) => f.map(i => [i, r])).sort((a, b) => a[0] - b[0]).map(([i, r]) => m(r, i).join(' ')).join('L')}"/>`;
+  else for (const [o, c] of v.kette) d += `<path stroke-width="12" d="M${m(o, c).join(' ')}L${m(o + 1, c).join(' ')}"/>`;
+  $('lines').insertAdjacentHTML('beforeend', `<svg id="wege" aria-hidden="true">${d}</svg>`);
+}
+new ResizeObserver(wege).observe($('lines'));
 function draw() {
   $('toast').hidden = true; $('home').hidden = !!S.v; $('game').hidden = !S.v;
   if (!S.v) {
@@ -128,20 +144,21 @@ function draw() {
   }
   const v = VARIANTEN[S.v], s = stand(v, log());
   $('name').textContent = v.kurz || v.name; $('hint').textContent = s.ende ? 'Spielende. Tippe auf die Punkte für die Wertung.' : v.hint;
-  const kt = {}; for (const [o, c] of v.kette || []) { kt[o + '-' + c] = ' kt oben'; kt[o + 1 + '-' + c] = ' kt'; }
-  const farb = r => `<div class="line ${FARBEN[r]}${v.sub ? ' sub' : ''}${v.cols ? ' mix' : ''}${v.ends > 1 ? ' lang' : ''}"${v.cols ? ` style="--e:${CF[v.cols[r][0]]}"` : ''}>` + v.nums[r].map((n, i) => {
+  const kt = {}; for (const [o, c] of v.kette || []) { kt[o + '-' + c] = ' kt'; kt[o + 1 + '-' + c] = ' kt'; }
+  const farb = r => `<div class="line ${FARBEN[r]}${v.sub ? ' sub' : ''}${v.cols ? ' mix' : ''}${v.ends > 1 ? ' lang' : ''}${S.v === 'gemixxtb' ? ' wirr' : ''}"${v.cols ? ` style="--e:${CF[v.cols[r][0]]}"` : ''}>` + v.nums[r].map((n, i) => {
     const x = s.x[r].includes(i), gone = !x && (s.shut[r] || i < letzte(s.x[r]));
     const c = v.cols ? v.cols[r][i] : '', dop = v.dbl?.[r].includes(i), sy = v.sym?.[r + '-' + i], ring = v.ring?.[r].includes(i);
     const zu = !x && !gone && i >= v.nums[r].length - v.ends && s.eigene[r] < v.need;
     const mehr = (zu ? `, erst ab ${v.need} Kreuzen` : '') + (ring ? v.treppe ? ', Stufe' : ', Bonusfeld' : '') + (dop ? ', zählt doppelt' : '') + (sy !== undefined ? ', ' + SYMBOL[sy] : '') + (kt[r + '-' + i] ? ', Kettenfeld' : '');
-    return `<button class="f ${c}${gone ? ' gone' : ''}${x ? ' an' : ''}${zu ? ' zu' : ''}${ring ? ' ring' : ''}${dop ? ' dop' : ''}${kt[r + '-' + i] || ''}" data-k="x:${r}-${i}" data-r="${r}" data-i="${i}" aria-label="${NAMEN[c ? FARBEN.indexOf(c) : r]} ${n}${mehr}${x ? ', angekreuzt' : gone ? ', gesperrt' : ''}${s.sub[r].includes(i) ? ', zweimal' : ''}">${sy !== undefined ? form(sy) : ''}<span class="n">${dop ? `<sup>${n}</sup><sub>${n}</sub>` : n}${zu ? `<small>ab ${v.need}×</small>` : ''}</span>${x ? X : ''}${v.sub && i < 11 - v.ends ? `<i data-k="s:${r}-${i}">${s.sub[r].includes(i) ? '<b>×</b>' : ''}</i>` : ''}</button>`;
+    return `<button class="f ${c}${gone ? ' gone' : ''}${x ? ' an' : ''}${zu ? ' zu' : ''}${ring || kt[r + '-' + i] ? ' ink' : ''}${dop ? ' dop' : ''}${sy !== undefined ? ' sy' : ''}${kt[r + '-' + i] || ''}${v.lucky && S.lucky.includes(String(n)) ? ' glueck' : ''}" data-k="x:${r}-${i}" data-r="${r}" data-i="${i}" aria-label="${NAMEN[c ? FARBEN.indexOf(c) : r]} ${n}${mehr}${x ? ', angekreuzt' : gone ? ', gesperrt' : ''}${s.sub[r].includes(i) ? ', zweimal' : ''}">${sy !== undefined ? form(sy) : ''}<span class="n">${dop ? `<sup>${n}</sup><sub>${n}</sub>` : n}${zu ? `<small>ab ${v.need}×</small>` : ''}</span>${x ? X : ''}${v.sub && i < 11 - v.ends ? `<i data-k="s:${r}-${i}"${x && !s.shut[r] && !s.sub[r].includes(i) && i > letzte(s.sub[r]) ? ' class="frei"' : ''}>${s.sub[r].includes(i) ? '<b>×</b>' : x && !s.shut[r] && i > letzte(s.sub[r]) ? '+' : ''}</i>` : ''}</button>`;
   }).join('') + `<button class="lock${s.shut[r] ? ' on' : ''}" data-k="c:${r}" data-c="${r}" aria-label="${NAMEN[r]} ${s.shut[r] ? 'ist geschlossen' : 'schließen, weil jemand anderes abgeschlossen hat'}">${LOCK}</button><div class="pts" data-p="${r}">${s.pkt[r]}</div></div>`;
-  const L = ['#fde3e6', '#fff3c9', '#dcf3e5', '#dfeafb'], D = ['#d7263d', '', '#1c8c4e', ''];
-  const bon = b => { const [a, z] = v.bonus[b]; return `<div class="line bonus" style="--a:${L[a]};--z:${L[z]};--e:${D[a]}">` + v.nums[a].map((n, i) => {
+  const L = ['#fde3e6', '#fff3c9', '#dcf3e5', '#dfeafb'];
+  const bon = b => { const [a, z] = v.bonus[b]; return `<div class="line bonus" style="--a:${L[a]};--z:${L[z]};--ca:${CF[FARBEN[a]]};--cz:${CF[FARBEN[z]]}">` + v.nums[a].map((n, i) => {
     const x = s.bonus[b].includes(i), gone = !x && i < letzte(s.bonus[b]), can = !s.ende && !x && !tippeBonus(v, s, b, i).nein;
     return `<button class="f${gone ? ' gone' : ''}${can ? ' can' : ''}" data-k="b:${b}-${i}" data-b="${b}" data-i="${i}" aria-label="Bonus ${n}${x ? ', angekreuzt' : can ? ', möglich' : ', gesperrt'}">${n}${x ? X : ''}</button>`;
-  }).join('') + '<span class="lock" style="visibility:hidden"></span><span class="pts"></span></div>'; };
+  }).join('') + '<span class="lock" style="visibility:hidden"></span><span class="pts">' + (s.bonus[b].length ? `<b>+${s.bonus[b].length}</b>` : '') + '</span></div>'; };
   $('lines').innerHTML = v.bonus ? farb(0) + bon(0) + farb(1) + farb(2) + bon(1) + farb(3) : [0, 1, 2, 3].map(farb).join('') + strip(v, s);
+  wege();
   $('misses').innerHTML = [0, 1, 2, 3].map(i => `<button class="m${i < s.miss ? ' on' : ''}" data-m data-k="m:${i}" aria-label="Fehlwurf ${i + 1}${i < s.miss ? ', angekreuzt' : ''}">${i < s.miss ? X : '−5'}</button>`).join('');
   $('undo').disabled = !log().length; $('lucky').hidden = !v.lucky;
   $('lucky1').value = S.lucky[0]; $('lucky2').value = S.lucky[1];
@@ -203,7 +220,7 @@ $('veil').onclick = e => { const w = e.target.closest('[data-w]'); if (w) { zu()
 // In der Übersicht hat die Anleitung einen eigenen Schritt für die Zurück-Taste
 const schliessen = () => !S.v && history.state?.hilfe ? history.back() : zu();
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('veil').hidden && !(S.v && stand(VARIANTEN[S.v], log()).wahl)) schliessen(); });
-['lucky1', 'lucky2'].forEach((id, k) => $(id).oninput = e => { S.lucky[k] = e.target.value = e.target.value.replace(/\D/g, ''); save(); });
+['lucky1', 'lucky2'].forEach((id, k) => $(id).oninput = e => { S.lucky[k] = e.target.value = e.target.value.replace(/\D/g, ''); save(); draw(); });
 // Bildschirm beim Spielen anlassen, wo das erlaubt ist
 const wach = () => navigator.wakeLock?.request('screen').catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.v) wach(); });

@@ -34,7 +34,7 @@ const ANLEITUNG = {
     'Du kreuzt trotzdem streng der Reihe nach an. Es zählt der Platz des Feldes, nicht die Größe der Zahl.',
     'Abgeschlossen wird mit Rot 11, Gelb 10, Grün 3 und Blau 4. Auch hier brauchst du vorher fünf Kreuze.')}`,
   bigpoints: `<p>Zwischen Rot und Gelb und zwischen Grün und Blau liegt je eine Reihe mit runden Bonusfeldern.</p>${li(
-    'Ein Bonusfeld ist erst offen, wenn eines der beiden Farbfelder direkt daneben angekreuzt ist.',
+    'Ein Bonusfeld ist erst offen, wenn eines der beiden Farbfelder direkt daneben angekreuzt ist. Offene Felder sind weiß.',
     'Fällt die gleiche Zahl später noch einmal, darfst du statt eines Farbfelds das Bonusfeld ankreuzen. Das geht mit den weißen Würfeln oder mit einer der beiden Nachbarfarben.',
     'Auch in den Bonusreihen geht es nur vorwärts.',
     'Jedes Bonuskreuz zählt am Ende für beide Nachbarreihen. Pro Reihe zählen höchstens 15 Kreuze, das sind 120 Punkte.',
@@ -42,7 +42,7 @@ const ANLEITUNG = {
     'Neben einer geschlossenen Reihe darfst du Bonusfelder weiter ankreuzen.',
     'Ein Bonuskreuz verhindert einen Fehlwurf.')}`,
   double: `<p>Hier darfst du Zahlen in derselben Reihe ein zweites Mal ankreuzen.</p>${li(
-    'Fällt eine schon angekreuzte Zahl noch einmal, kannst du sie wieder nehmen. Tippe dafür das Feld ein zweites Mal an.',
+    'Fällt eine schon angekreuzte Zahl noch einmal, kannst du sie wieder nehmen. Tippe dafür das Feld mit dem Plus noch einmal an.',
     'Die zweiten Kreuze laufen ebenfalls nur vorwärts. Das letzte Feld hat kein zweites Kästchen.',
     'Für das letzte Feld brauchst du sieben Kreuze in der Reihe.',
     'Pro Reihe zählen höchstens 16 Kreuze, das sind 136 Punkte.',
@@ -52,21 +52,21 @@ const ANLEITUNG = {
     'Für das letzte Feld brauchst du sieben Kreuze in der Reihe. Doppelte Felder zählen dabei doppelt.',
     'Pro Reihe sind bis zu 16 Kreuze möglich, das sind 136 Punkte.',
     'Ihr könnt diesen Zettel und den mit dem zweiten Kästchen in einer Runde mischen.')}`,
-  treppe: `<p>Elf umrandete Felder bilden eine Treppe durch alle vier Reihen. Jede Person nimmt ein anderes Blatt.</p>${li(
+  treppe: `<p>Elf schwarze Felder bilden eine Treppe durch alle vier Reihen. Jede Person nimmt ein anderes Blatt.</p>${li(
     'Gespielt wird nach den Grundregeln.',
     'Am Ende zählst du deine Kreuze auf der Treppe und wertest sie wie eine fünfte Reihe. Das bringt bis zu 66 Punkte extra.',
     'Die Kreuze zählen in ihrer Farbreihe trotzdem ganz normal mit.')}`,
-  kette: `<p>Je zwei gestrichelt eingekreiste Felder sind miteinander verbunden. Jede Person nimmt ein anderes Blatt.</p>${li(
+  kette: `<p>Je zwei schwarze Felder sind miteinander verbunden. Jede Person nimmt ein anderes Blatt.</p>${li(
     'Kreuzt du eines davon an, bekommst du das andere sofort dazu. Die App setzt es von selbst.',
     'Das gilt immer: auch wenn du in der anderen Reihe schon weiter bist oder sie geschlossen ist.',
     'Achtung: Steht das zweite Kreuz weit hinten, sind die Felder davor übersprungen.')}`,
-  bonusa: `<p>Zwölf umrandete Felder in den Reihen lösen Gratiskreuze aus. Welche, zeigt die Leiste mit den Farben.</p>${li(
-    'Kreuzt du ein umrandetes Feld an, wird das nächste Feld der Leiste abgestrichen. Du bekommst sofort ein Kreuz auf dem nächsten freien Feld dieser Farbe.',
-    'Ist das wieder ein umrandetes Feld, geht es gleich weiter. So entstehen Kettenreaktionen.',
+  bonusa: `<p>Zwölf schwarze Felder in den Reihen lösen Gratiskreuze aus. Welche, zeigt die Leiste mit den Farben.</p>${li(
+    'Kreuzt du ein schwarzes Feld an, wird das weiß umrandete Feld der Leiste abgestrichen. Du bekommst sofort ein Kreuz auf dem nächsten freien Feld dieser Farbe.',
+    'Ist das wieder ein schwarzes Feld, geht es gleich weiter. So entstehen Kettenreaktionen.',
     'Auf den Bonus darfst du nicht verzichten. Die App setzt alles automatisch.',
     'Ist eine Reihe geschlossen, verfallen ihre restlichen Felder auf der Leiste.',
     'Ein Bonus darf auch das letzte Feld ankreuzen und die Reihe schließen, wenn du genug Kreuze hast.')}`,
-  bonusb: `<p>Fünf Symbole kommen je zweimal vor. Hast du beide Felder eines Symbols angekreuzt, gehört dir der Bonus.</p>${li(
+  bonusb: `<p>Fünf Symbole kommen je zweimal vor. Hast du beide Felder eines Symbols angekreuzt, gehört dir der Bonus. Die Punkte in der Leiste zeigen, wie viele du schon hast.</p>${li(
     '<b>Kreis:</b> sofort zwei Kreuze in der Reihe mit den wenigsten Kreuzen. Bei Gleichstand fragt dich die App nach der Reihe.',
     '<b>Raute:</b> sofort ein Kreuz in jeder Reihe.',
     '<b>Quadrat:</b> Die Reihe mit den wenigsten Kreuzen zählt am Ende doppelt.',
@@ -79,7 +79,7 @@ const ANLEITUNG = {
     'Die Leiste läuft von links nach rechts, im Hochformat von oben nach unten. Übersprungene Tauschfelder verfallen.')}`,
   longo: `<p>Die lange Fassung mit achtseitigen Würfeln und Reihen von 2 bis 16.</p>${li(
     'Jede Person hat zwei verschiedene Glückszahlen für das ganze Spiel. Trage die Zahlen von deinem Originalzettel oben ein, oder einigt euch vorher auf welche.',
-    'Ergeben die beiden weißen Würfel eine deiner Glückszahlen, darfst du statt dieser Summe das nächste freie Feld in deiner schwächsten Reihe ankreuzen. Bei Gleichstand wählst du die Reihe. Die App erinnert dich nicht daran.',
+    'Ergeben die beiden weißen Würfel eine deiner Glückszahlen, darfst du statt dieser Summe das nächste freie Feld in deiner schwächsten Reihe ankreuzen. Bei Gleichstand wählst du die Reihe. Felder mit deinen Glückszahlen tragen einen gelben Punkt.',
     'Jede Reihe hat zwei Schlussfelder: 15 und 16 bei Rot und Gelb, 3 und 2 bei Grün und Blau. Jedes davon schließt die Reihe.',
     'Für ein Schlussfeld brauchst du vorher sechs Kreuze in der Reihe.')}`,
 };

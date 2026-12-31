@@ -1,6 +1,6 @@
 {
   "name": "qwixx-spielzettel",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "scripts": {
     "test": "node test/regeln.test.js && node tools/version.js --check",

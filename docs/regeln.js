@@ -13,7 +13,7 @@ const pos = (r, ...n) => n.map(z => auf[r].indexOf(z));
 const felder = (r, y, g, b) => [pos(0, ...r), pos(1, ...y), pos(2, ...g), pos(3, ...b)];
 // Kette: Felder liegen direkt untereinander, [obere Reihe, Spalte]
 const kette = (...p) => p.map(([r, z]) => [r, auf[r].indexOf(z)]);
-const T = 'Umrandete Stufen zählen am Ende ein zweites Mal.', K = 'Ein Kreuz im gestrichelten Kreis setzt das verbundene Feld automatisch mit.';
+const T = 'Schwarze Stufen zählen am Ende ein zweites Mal.', K = 'Ein Kreuz auf einem schwarzen Feld setzt das verbundene Feld automatisch mit.';
 const treppe = (blatt, ring) => ({ ...klassik, gruppe: 'treppe', blatt, name: 'Connected: Treppe', kurz: 'Treppe ' + blatt, text: 'Kreuze auf den elf Stufen werden zusätzlich gewertet. Jeder nimmt ein anderes Blatt.', hint: T, ring, treppe: true });
 const ketten = (blatt, paare) => ({ ...klassik, gruppe: 'kette', blatt, name: 'Connected: Kette', kurz: 'Kette ' + blatt, text: 'Verbundene Felder: Ein Kreuz setzt das zweite mit. Jeder nimmt ein anderes Blatt.', hint: K, kette: paare });
 
@@ -21,8 +21,8 @@ const VARIANTEN = {
   classic: { ...klassik, name: 'Klassisch', text: 'Vier Farbreihen, 2 bis 12 und 12 bis 2. Auch für Express, XL, Deluxe und Characters.', hint: 'Der Reihe nach ankreuzen. Letztes Feld ab fünf Kreuzen.' },
   gemixxta: { ...klassik, name: 'Gemixxt: Farben', text: 'Zahlen der Reihe nach, aber jede Reihe wechselt mehrmals die Farbe.', hint: 'Das letzte Feld bestimmt, welcher Farbwürfel rausfliegt.', cols: ['yyybbbgggrr', 'rrggggbbyyy', 'bbbyyyrrrgg', 'ggrrrryybbb'] },
   gemixxtb: { ...klassik, name: 'Gemixxt: Zahlen', text: 'Farben wie gewohnt, die Zahlen stehen durcheinander.', hint: 'Zum Abschließen: Rot 11, Gelb 10, Grün 3, Blau 4.', nums: [[10, 6, 2, 8, 3, 4, 12, 5, 9, 7, 11], [9, 12, 4, 6, 7, 2, 5, 8, 11, 3, 10], [8, 2, 10, 12, 6, 9, 7, 4, 5, 11, 3], [5, 7, 11, 9, 12, 3, 8, 10, 2, 6, 4]] },
-  bigpoints: { ...klassik, name: 'Big Points', text: 'Zwei Bonusreihen zwischen den Farben. Ein Bonuskreuz zählt für beide Nachbarn.', hint: 'Runde Felder gehen erst nach einem Nachbarkreuz und zählen für beide Reihen.', cap: 15, bonus: [[0, 1], [2, 3]] },
-  double: { ...klassik, name: 'Double: Zweites Kästchen', kurz: 'Double A', text: 'Angekreuzte Zahlen lassen sich ein zweites Mal ankreuzen.', hint: 'Angekreuztes Feld nochmal antippen: zweites Kreuz. Letztes Feld ab sieben Kreuzen.', need: 7, cap: 16, sub: true },
+  bigpoints: { ...klassik, name: 'Big Points', text: 'Zwei Bonusreihen zwischen den Farben. Ein Bonuskreuz zählt für beide Nachbarn.', hint: 'Weiße Kreise sind offen. Ein Kreuz darin zählt für beide Nachbarreihen.', cap: 15, bonus: [[0, 1], [2, 3]] },
+  double: { ...klassik, name: 'Double: Zweites Kästchen', kurz: 'Double A', text: 'Angekreuzte Zahlen lassen sich ein zweites Mal ankreuzen.', hint: 'Felder mit Plus kannst du ein zweites Mal ankreuzen. Letztes Feld ab sieben Kreuzen.', need: 7, cap: 16, sub: true },
   doubleb: { ...klassik, name: 'Double: Doppelzahlen', kurz: 'Double B', text: 'Vier Felder je Reihe geben gleich zwei Kreuze.', hint: 'Doppelt gedruckte Zahlen geben zwei Kreuze. Letztes Feld ab sieben Kreuzen.', need: 7, cap: 16, dbl: felder([3, 5, 9, 11], [3, 5, 9, 11], [10, 8, 6, 4], [10, 8, 6, 4]) },
   treppe_a: treppe('A', felder([7], [2, 6, 8, 12], [11, 9, 5, 3], [10, 4])),
   treppe_d: treppe('D', felder([3, 9], [2, 4, 8, 10], [9, 7, 3], [8, 2])),
@@ -30,7 +30,7 @@ const VARIANTEN = {
   kette_a: ketten('A', kette([0, 6], [0, 11], [1, 3], [1, 8], [2, 9], [2, 4])),
   kette_d: ketten('D', kette([0, 5], [0, 10], [1, 3], [1, 8], [2, 8], [2, 3])),
   kette_x: ketten('X', kette([0, 6], [0, 9], [1, 3], [1, 11], [2, 9], [2, 6])),
-  bonusa: { ...klassik, name: 'Bonus: Leiste', text: 'Zwölf Bonusfelder lösen Gratiskreuze aus, auch als Kettenreaktion.', hint: 'Umrandetes Feld angekreuzt: Die Leiste gibt sofort ein Kreuz in der nächsten Farbe.', ring: felder([3, 6, 9], [5, 8, 11], [11, 7, 4], [10, 8, 5]), leiste: 'rygbgrbyrybg' },
+  bonusa: { ...klassik, name: 'Bonus: Leiste', text: 'Zwölf Bonusfelder lösen Gratiskreuze aus, auch als Kettenreaktion.', hint: 'Schwarzes Feld angekreuzt: Die Leiste gibt sofort ein Kreuz in der nächsten Farbe.', ring: felder([3, 6, 9], [5, 8, 11], [11, 7, 4], [10, 8, 5]), leiste: 'rygbgrbyrybg' },
   bonusb: { ...klassik, name: 'Bonus: Symbole', text: 'Fünf Symbolpaare schalten fünf verschiedene Boni frei.', hint: 'Beide Felder eines Symbols angekreuzt: Der Bonus gilt sofort oder bei der Wertung.', sym: { '1-9': 0, '2-3': 0, '1-5': 1, '3-5': 1, '0-6': 2, '3-2': 2, '0-4': 3, '3-8': 3, '1-1': 4, '2-7': 4 } },
   xchange: { ...klassik, name: 'X-Change', text: 'Neun Tauschfelder ändern die weiße Summe in eine andere Zahl.', hint: 'Tauschfeld antippen, dann die getauschte Zahl ankreuzen. Leiste nur der Reihe nach.', tausch: [[8, 5], [9, 7], [11, 3], [7, 4], [10, 3], [8, 6], [10, 5], [11, 9], [6, 4]] },
   longo: { name: 'Longo', text: 'Achtseitige Würfel, Reihen bis 16 und zwei persönliche Glückszahlen.', hint: 'Eines der letzten beiden Felder schließt die Reihe, ab sechs Kreuzen.', nums: vier(16), need: 6, ends: 2, cap: 16, lucky: true },
