@@ -173,7 +173,7 @@ function anleitung() {
   const art = k => { const v = VARIANTEN[k]; return `<div class="rahmen">${vorschau(k, false, true)}</div>${ANLEITUNG[v.gruppe || k]}`; };
   const alle = () => '<h3>Alle Varianten</h3>' + Object.entries(VARIANTEN).filter(([k, v], i, a) => k !== S.v && (!v.gruppe || (v.gruppe !== VARIANTEN[S.v]?.gruppe && a.find(([, w]) => w.gruppe === v.gruppe)[0] === k))).map(([k, v]) => klapp(v.name, art(k))).join('') + '<h3>Ausgaben mit klassischem Zettel</h3>' + AUSGABEN.map(([t, h]) => klapp(t, h)).join('');
   const v = VARIANTEN[S.v];
-  dialog(`<h2 id="boxh" tabindex="-1">${v ? v.name : 'Spielanleitung'}</h2>${v ? art(S.v) : ''}<h3>${v ? 'Mehr dazu' : 'Für den Start'}</h3>${klapp('Grundregeln', GRUNDREGELN, !v)}${klapp('Punktetafel', punkteText(v ? v.cap : 12))}${klapp('So bedienst du die App', BEDIENUNG)}${alle()}<nav><button class="btn dark" data-a="zu">${v ? 'Zum Zettel' : 'Zur Übersicht'}</button></nav>`, 'lang');
+  dialog(`<h2 id="boxh" tabindex="-1">${v ? v.name : 'Spielanleitung'}</h2>${v ? art(S.v) : ''}<h3>${v ? 'Mehr dazu' : 'Für den Start'}</h3>${klapp('Grundregeln', GRUNDREGELN, !v)}${klapp('Punktetafel', punkteText(v ? v.cap : 12))}${klapp('So bedienst du die App', BEDIENUNG)}${alle()}<nav><button class="btn dark" data-a="zu">${v ? 'Zum Zettel' : 'Zur Übersicht'}</button></nav>`, 'lesen');
   $('boxh').focus({ preventScroll: true });
 }
 history.scrollRestoration = 'manual';
