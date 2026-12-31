@@ -1,5 +1,7 @@
 # Qwixx Spielzettel
 
+**App öffnen: [toswu87.github.io/qwixx-spielzettel](https://toswu87.github.io/qwixx-spielzettel/)**
+
 Digitaler Spielzettel für Qwixx: Gewürfelt wird mit echten Würfeln, die App ersetzt den Block. Sie prüft die Regeln, zählt die Punkte und läuft nach dem ersten Öffnen auch ohne Internet.
 
 Inoffizielles Fanprojekt, nicht vom Nürnberger-Spielkarten-Verlag.
