@@ -18,8 +18,8 @@ const form = k => `<svg class="form" viewBox="0 0 40 40" aria-hidden="true" fill
 const BONI = ['2 Kreuze', 'Je 1', '×2', '+13', '−5 = 0'], BONUSTEXT = ['zwei Kreuze in der schwächsten Reihe', 'je ein Kreuz in jeder Reihe', 'schwächste Reihe zählt doppelt', '13 Punkte', 'Fehlwürfe ohne Minuspunkte'], SYMBOL = ['Kreis', 'Raute', 'Quadrat', 'Achteck', 'Stern'];
 // Vorschau: der echte Zettel als Bild, mit den Kreuzen des laufenden Spiels
 const HELL = { r: '#fde3e6', y: '#fff3c9', g: '#dcf3e5', b: '#dfeafb' }, DUNKEL = { r: '#a3112a', y: '#6b4e00', g: '#0e5c31', b: '#17478f' }, INK = '#16181d';
-function vorschau(k, klein) { // klein: nur die besonderen Felder tragen Zahlen
-  const v = VARIANTEN[k], s = stand(v, S.logs[k] || []), n = v.nums[0].length, W = 45 + n * 33;
+function vorschau(k, klein, leer) { // klein: nur die besonderen Felder tragen Zahlen
+  const v = VARIANTEN[k], s = stand(v, !leer && S.logs[k] || []), n = v.nums[0].length, W = 45 + n * 33;
   let y = 0, o = '', kn = '';
   const T = (x, y, t, f, g = 15) => `<text x="${x}" y="${y}" font-size="${g}" fill="${f}">${t}</text>`;
   const R = (x, y, w, h, rx, f, mehr = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${mehr}/>`;
@@ -158,22 +158,30 @@ function zug(e, el) {
 }
 const waehlen = s => dialog(`<h2 id="boxh">Bonus: zwei Kreuze</h2><p>Mehrere Reihen haben gleich wenige Kreuze. Welche bekommt den Bonus?</p><nav>${s.wahl.map(r => `<button class="btn farbe ${FARBEN[r]}" data-w="${r}">${NAMEN[r]}</button>`).join('')}<button class="btn" data-a="undo">Rückgängig</button></nav>`);
 let vorher;
-const dialog = html => { if ($('veil').hidden) vorher = document.activeElement?.id; $('box').innerHTML = html; $('veil').hidden = false; $('game').inert = true; $('box').querySelector('button').focus(); };
-const zu = () => { $('veil').hidden = true; $('game').inert = false; if (vorher) $(vorher)?.focus(); };
+const dialog = (html, art = '') => { $('veil').className = art; if ($('veil').hidden) vorher = document.activeElement?.id; $('box').innerHTML = html; $('veil').hidden = false; $('game').inert = $('home').inert = true; $('veil').scrollTop = 0; $('box').querySelector('button').focus({ preventScroll: true }); };
+const zu = () => { $('veil').hidden = true; $('game').inert = $('home').inert = false; if (vorher) $(vorher)?.focus(); };
 function wertung() {
   const s = stand(VARIANTEN[S.v], log());
   dialog(`<h2 id="boxh">${s.ende ? 'Spielende' : 'Zwischenstand'}</h2>` + NAMEN.map((n, r) => `<div class="s ${FARBEN[r]}"><span>${n}, ${s.zahl[r]} ${s.zahl[r] === 1 ? 'Kreuz' : 'Kreuze'}</span><span>${s.pkt[r]}</span></div>`).join('') + `${s.extra.map(([t, n]) => `<div class="s n"><span>${t}</span><span>${n}</span></div>`).join('')}<div class="s n"><span>Fehlwürfe</span><span>${s.minus ? '−' + s.minus : 0}</span></div><div class="s n t"><span>Gesamt</span><span>${s.total}</span></div><nav><button class="btn dark" data-a="zu">Zum Zettel</button><button class="btn" data-a="${s.ende ? 'neu' : 'frage'}">Neues Spiel</button></nav>`);
 }
 const frage = () => dialog('<h2 id="boxh">Neues Spiel beginnen?</h2><p>Alle Kreuze auf diesem Zettel werden gelöscht.</p><nav><button class="btn" data-a="zu">Abbrechen</button><button class="btn dark" data-a="neu">Zettel leeren</button></nav>');
-function regeln() {
-  const v = VARIANTEN[S.v], paare = Array.from({ length: v.cap }, (_, i) => `<span><small>${i + 1}</small>${punkte(i + 1)}</span>`).join('');
-  dialog(`<h2 id="boxh">${v.kurz || v.name}</h2><p>${v.text}</p><p>${v.hint}</p><h3>Punkte je Reihe</h3><div class="tafel" role="img" aria-label="Kreuze und Punkte">${paare}</div><p class="klein">Oben die Kreuze, darunter die Punkte. Jeder Fehlwurf kostet 5 Punkte.</p><h3>Reihen schließen</h3><p>Das letzte Feld braucht mindestens ${v.need} Kreuze in der Reihe und bringt mit dem Schloss ein Kreuz extra. Hat jemand anderes eine Reihe abgeschlossen, tippe bei dir auf das Schloss.</p><p>Das Spiel endet mit zwei geschlossenen Reihen oder dem vierten Fehlwurf.</p><nav><button class="btn dark" data-a="zu">Zum Zettel</button></nav>`);
+const tafel = cap => `<div class="tafel" role="img" aria-label="Oben die Kreuze, darunter die Punkte">${Array.from({ length: cap }, (_, i) => `<span><small>${i + 1}</small>${punkte(i + 1)}</span>`).join('')}</div>`;
+const klapp = (t, h, auf) => `<details${auf ? ' open' : ''}><summary>${t}</summary><div>${h}</div></details>`;
+const punkteText = cap => `<p>Oben die Kreuze einer Reihe mit Schloss, darunter die Punkte. Jeder Fehlwurf kostet 5 Punkte.</p>${tafel(cap)}`;
+// Anleitung: im Spiel zur offenen Variante, in der Übersicht zu allen
+function anleitung() {
+  const art = k => { const v = VARIANTEN[k]; return `<div class="rahmen">${vorschau(k, false, true)}</div>${ANLEITUNG[v.gruppe || k]}`; };
+  const alle = () => '<h3>Alle Varianten</h3>' + Object.entries(VARIANTEN).filter(([k, v], i, a) => k !== S.v && (!v.gruppe || (v.gruppe !== VARIANTEN[S.v]?.gruppe && a.find(([, w]) => w.gruppe === v.gruppe)[0] === k))).map(([k, v]) => klapp(v.name, art(k))).join('') + '<h3>Ausgaben mit klassischem Zettel</h3>' + AUSGABEN.map(([t, h]) => klapp(t, h)).join('');
+  const v = VARIANTEN[S.v];
+  dialog(`<h2 id="boxh" tabindex="-1">${v ? v.name : 'Spielanleitung'}</h2>${v ? art(S.v) : ''}<h3>${v ? 'Mehr dazu' : 'Für den Start'}</h3>${klapp('Grundregeln', GRUNDREGELN, !v)}${klapp('Punktetafel', punkteText(v ? v.cap : 12))}${klapp('So bedienst du die App', BEDIENUNG)}${alle()}<nav><button class="btn dark" data-a="zu">${v ? 'Zum Zettel' : 'Zur Übersicht'}</button></nav>`, 'lang');
+  $('boxh').focus({ preventScroll: true });
 }
 history.scrollRestoration = 'manual';
 let rolle = 0;
 const oeffne = k => { rolle = scrollY; S.v = S.zuletzt = k; save(); draw(); scrollTo(0, 0); wach(); offeneWahl(); };
 $('home').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { oeffne(b.dataset.v); history.pushState({ zettel: 1 }, ''); } };
 addEventListener('popstate', e => {
+  if (!S.v && !$('veil').hidden) return zu();
   if (!S.v) { if (e.state?.zettel && S.zuletzt) oeffne(S.zuletzt); return; }
   if (!$('veil').hidden) { history.pushState({ zettel: 1 }, ''); if (!stand(VARIANTEN[S.v], log()).wahl) zu(); return; }
   S.v = null; save(); draw(); scrollTo(0, rolle); document.querySelector(`#list [data-v="${S.zuletzt}"]`)?.focus({ preventScroll: true });
@@ -189,9 +197,12 @@ $('undo').onclick = () => { log().pop(); save(); draw(); };
 $('back').onclick = () => history.back();
 $('total').onclick = wertung;
 $('new').onclick = () => log().length ? frage() : toast('Der Zettel ist schon leer.');
-$('hilfe').onclick = regeln;
-$('veil').onclick = e => { const w = e.target.closest('[data-w]'); if (w) { zu(); return zug({ t: 'w', r: +w.dataset.w }); } const offen = S.v && stand(VARIANTEN[S.v], log()).wahl; const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'frage') return frage(); if (a === 'neu') { S.logs[S.v] = []; save(); draw(); } if (a === 'undo') { log().pop(); save(); draw(); } if (a || (!offen && e.target === $('veil'))) zu(); };
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('veil').hidden && !(S.v && stand(VARIANTEN[S.v], log()).wahl)) zu(); });
+$('hilfe').onclick = anleitung;
+$('anleitung').onclick = () => { anleitung(); history.pushState({ hilfe: 1 }, ''); };
+$('veil').onclick = e => { const w = e.target.closest('[data-w]'); if (w) { zu(); return zug({ t: 'w', r: +w.dataset.w }); } const offen = S.v && stand(VARIANTEN[S.v], log()).wahl; const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'frage') return frage(); if (a === 'neu') { S.logs[S.v] = []; save(); draw(); } if (a === 'undo') { log().pop(); save(); draw(); } if (a || (!offen && e.target === $('veil'))) schliessen(); };
+// In der Übersicht hat die Anleitung einen eigenen Schritt für die Zurück-Taste
+const schliessen = () => !S.v && history.state?.hilfe ? history.back() : zu();
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('veil').hidden && !(S.v && stand(VARIANTEN[S.v], log()).wahl)) schliessen(); });
 ['lucky1', 'lucky2'].forEach((id, k) => $(id).oninput = e => { S.lucky[k] = e.target.value = e.target.value.replace(/\D/g, ''); save(); });
 // Bildschirm beim Spielen anlassen, wo das erlaubt ist
 const wach = () => navigator.wakeLock?.request('screen').catch(() => {});

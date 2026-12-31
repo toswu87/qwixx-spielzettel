@@ -30,3 +30,5 @@ s=stand(v,[...x(1,F(1,3)),...x(2,F(2,5)),{t:'m'}]);A.equal(s.total,2);
 s=stand(v,[...x(0,4),...x(3,F(3,4))]);A.equal(s.total,15);
 v=V.xchange;s=stand(v,[{t:'e',i:2}]);A(tippeTausch(v,s,1).nein);A.equal(tippeTausch(v,s,3).t,'e');
 console.log('Neue Varianten ok');
+const {ANLEITUNG}=require('../docs/anleitung.js');for(const [k,w] of Object.entries(V))A(ANLEITUNG[w.gruppe||k],'Anleitung fehlt: '+k);
+console.log('Anleitungen vollständig');

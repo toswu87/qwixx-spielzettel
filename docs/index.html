@@ -21,7 +21,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 [hidden]{display:none!important}
 .r{--c:#d7263d;--l:#fde3e6;--d:#a3112a}.y{--c:#f2b705;--l:#fff3c9;--d:#6b4e00}.g{--c:#1c8c4e;--l:#dcf3e5;--d:#0e5c31}.b{--c:#1f5fbf;--l:#dfeafb;--d:#17478f}
 #home{max-width:1080px;margin:auto;padding:28px 20px 40px}
-h1{margin:0 0 18px;font-size:34px;line-height:1.05;text-wrap:balance}
+#kopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}#anleitung{display:flex;align-items:center;gap:8px}
+h1{margin:0;font-size:34px;line-height:1.05;text-wrap:balance}
 h2{font-size:18px;font-weight:700;margin:32px 0 4px}
 #home p{color:var(--soft);font-size:15px;margin:6px 0;max-width:62ch}
 #weiter{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 14px;width:100%;max-width:520px;min-height:56px;margin-bottom:24px;padding:8px 18px;border-radius:12px;background:var(--ink);color:#fff;font-size:18px;font-weight:700;text-align:left}#weiter small{font-size:14px;font-weight:400}
@@ -63,6 +64,11 @@ footer>span{font-size:14px;font-weight:500}
 #lines{isolation:isolate}
 #veil{z-index:10;position:fixed;inset:0;background:#16181dcc;display:grid;place-items:center;padding:16px;overflow:auto}
 #box{background:#fff;border-radius:12px;padding:22px;width:min(420px,100%)}#box p{margin:0 0 10px}#box h3{margin:16px 0 6px;font-size:16px}#box .klein{margin-top:6px;font-size:14px;color:var(--soft)}
+.lang{place-items:start center!important;overscroll-behavior:contain}.lang #box{width:min(640px,100%);padding-bottom:0}.lang #boxh{outline:0}
+#box ul,#box ol{margin:0 0 12px;padding-left:20px}#box li{margin-bottom:7px}#box h4{margin:14px 0 2px;font-size:16px}#box .lang h3,.lang h3{margin-top:24px!important}
+#box .rahmen{margin:4px 0 14px;max-width:460px}.tipp{padding:10px 12px;border-radius:8px;background:var(--grey)}
+details{border-bottom:1px solid #d9dce3}summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-weight:500;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none;width:9px;height:9px;margin:0 6px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg);transition:transform .15s}[open]>summary::after{transform:translateY(2px) rotate(225deg)}summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}details>div{padding:2px 0 12px}
+.lang nav{position:sticky;bottom:-16px;margin:16px -22px 0!important;padding:12px 22px;background:#fff;border-radius:0 0 12px 12px}.lang nav .btn{flex:1}
 .tafel{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.tafel span{padding:4px 0;border-radius:5px;background:var(--grey);text-align:center;font-weight:700;font-size:15px;line-height:1.2}.tafel small{display:block;font-size:12px;font-weight:400;color:var(--soft)}
 #box h2{margin:0 0 10px;font-size:22px;font-weight:700;color:var(--ink)}
 #box div.s{display:flex;justify-content:space-between;padding:7px 12px;font-weight:700;background:var(--c);color:#fff}#box div.y{color:var(--ink)}#box div.n{background:none;color:var(--ink)}#box div.t{font-size:24px}
@@ -128,22 +134,23 @@ header{flex-wrap:wrap;row-gap:0;padding-bottom:6px}#hint{flex:1 0 100%;padding-l
 </head>
 <body>
 <main id="home">
-<h1>Welchen Zettel spielt ihr?</h1>
+<div id="kopf"><h1>Welchen Zettel spielt ihr?</h1><button class="btn" id="anleitung"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M10 5C8 3 5 3 2 3.500V16c3-.5 6-.5 8 1.500 2-2 5-2 8-1.500V3.500C15 3 12 3 10 5Zm0 0v12.500"/></svg>Spielanleitung</button></div>
 <button id="weiter" hidden></button>
 <div id="install" hidden><h2>Als App nutzen</h2><p id="installtext"></p><button class="btn dark" id="installbtn" hidden>App installieren</button><button class="ico" id="installzu" aria-label="Hinweis ausblenden"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button></div>
 <div id="list"></div>
 <h2>Gut zu wissen</h2>
 <p>Beim Kartenspiel, bei On Board und beim Duell kommen Karten, Spielbrett oder Steine dazu. Dafür gibt es hier keinen eigenen Zettel.</p>
-<p>Inoffizielles Fanprojekt, nicht vom Nürnberger-Spielkarten-Verlag. Version 2.</p>
+<p>Inoffizielles Fanprojekt, nicht vom Nürnberger-Spielkarten-Verlag. Version 2.1.</p>
 </main>
 <main id="game" hidden>
-<header><button class="ico" id="back" aria-label="Zurück zur Auswahl"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M14 4 7 11l7 7"/></svg></button><strong id="name"></strong><label id="lucky"><span>Glückszahlen</span> <input id="lucky1" inputmode="numeric" maxlength="2" placeholder="Glück" aria-label="Erste Glückszahl"> <input id="lucky2" inputmode="numeric" maxlength="2" placeholder="Glück" aria-label="Zweite Glückszahl"></label><button class="ico" id="hilfe" aria-label="Regeln und Punkte"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M9.8 10.2a3.2 3.2 0 1 1 4.6 2.9c-1 .5-1.4 1-1.4 2M13 18.6v.1"/></svg></button><button class="btn new" id="new" aria-label="Neues Spiel">Neu<span>es Spiel</span></button><span id="hint"></span></header>
+<header><button class="ico" id="back" aria-label="Zurück zur Auswahl"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M14 4 7 11l7 7"/></svg></button><strong id="name"></strong><label id="lucky"><span>Glückszahlen</span> <input id="lucky1" inputmode="numeric" maxlength="2" placeholder="Glück" aria-label="Erste Glückszahl"> <input id="lucky2" inputmode="numeric" maxlength="2" placeholder="Glück" aria-label="Zweite Glückszahl"></label><button class="ico" id="hilfe" aria-label="Spielanleitung"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M9.8 10.2a3.2 3.2 0 1 1 4.6 2.9c-1 .5-1.4 1-1.4 2M13 18.6v.1"/></svg></button><button class="btn new" id="new" aria-label="Neues Spiel">Neu<span>es Spiel</span></button><span id="hint"></span></header>
 <div id="lines"></div>
 <footer><span>Fehlwürfe</span><div id="misses" style="display:flex;gap:5px"></div><button class="btn" id="undo" aria-label="Rückgängig"><svg width="22" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M7 3 3 7l4 4M4 7h9a5 5 0 0 1 0 10H8"/></svg><span>Rückgängig</span></button><button id="total" aria-label="Wertung anzeigen"><span>Punkte</span><b id="sum"></b></button></footer>
 </main>
 <div id="toast" role="status" hidden></div>
 <div id="veil" hidden><div id="box" role="dialog" aria-modal="true" aria-labelledby="boxh"></div></div>
 <script src="regeln.js"></script>
+<script src="anleitung.js"></script>
 <script src="app.js"></script>
 <script src="pwa.js"></script>
 </body>

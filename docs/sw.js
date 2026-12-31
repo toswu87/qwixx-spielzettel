@@ -1,7 +1,7 @@
 // VERSION setzt tools/version.js aus dem Inhalt der Dateien. Neue Version = neuer Zwischenspeicher.
-const VERSION = 'c16604ff052d';
+const VERSION = '801698ea5759';
 const CACHE = 'spielzettel-' + VERSION;
-const DATEIEN = ['./', 'index.html', 'regeln.js', 'app.js', 'pwa.js', 'manifest.webmanifest', 'fonts/rubik-latin-wght-normal.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+const DATEIEN = ['./', 'index.html', 'regeln.js', 'anleitung.js', 'app.js', 'pwa.js', 'manifest.webmanifest', 'fonts/rubik-latin-wght-normal.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(

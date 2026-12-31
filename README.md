@@ -27,5 +27,6 @@ Die Schrift Rubik steht unter der SIL Open Font License, siehe `docs/fonts/LICEN
 
 ## Versionen
 
-- **Version 2** (`main`): echte Zettel als Vorschau in der Übersicht, „Weiterspielen“, Regeln und Punktetafel im Spiel, Zurück-Taste, größere Felder auf kleinen Handys.
+- **Version 2.1** (`main`): Spielanleitung zu allen Varianten und zur Bedienung (`docs/anleitung.js`).
+- **Version 2**: echte Zettel als Vorschau in der Übersicht, „Weiterspielen“, Regeln und Punktetafel im Spiel, Zurück-Taste, größere Felder auf kleinen Handys.
 - **Version 1** (`version-1`): erster veröffentlichter Stand.
